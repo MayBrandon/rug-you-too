@@ -24,9 +24,9 @@ export async function POST(request: Request) {
   const { demandeId, reponse } = parsed.data;
 
   if (reponse === "accepte") {
-    const { error } = await supabase.rpc("accepter_devis", { p_demande: demandeId });
+    const { data: commandeId, error } = await supabase.rpc("accepter_devis", { p_demande: demandeId });
     if (error) return NextResponse.json({ error: error.message }, { status: 409 });
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, commandeId });
   }
 
   const { error } = await supabase

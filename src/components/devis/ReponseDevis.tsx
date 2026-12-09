@@ -21,6 +21,12 @@ export function ReponseDevis({ demandeId }: { demandeId: string }) {
       return;
     }
 
+    const body = await res.json().catch(() => null);
+    if (reponse === "accepte" && body?.commandeId) {
+      router.push(`/paiement/${body.commandeId}`);
+      return;
+    }
+
     setEnvoi(null);
     router.refresh();
   }

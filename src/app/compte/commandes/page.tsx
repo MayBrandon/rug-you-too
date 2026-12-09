@@ -34,6 +34,14 @@ export default async function ComptesCommandesPage() {
               <span className="font-display text-xl">{STATUTS_COMMANDE_LABELS[c.statut]}</span>
               <span className="font-display text-xl text-accent-gold">{c.prix_final} €</span>
             </div>
+            {(c.lignes ?? []).length > 0 && (
+              <p className="text-sm text-ink-muted">{c.lignes.map((l) => `${l.quantite} × ${l.nom}`).join(", ")}</p>
+            )}
+            {c.statut === "en_attente_paiement" && (
+              <Link href={`/paiement/${c.id}`} className="w-fit text-sm font-bold uppercase text-accent-pink hover:underline">
+                Payer cette commande
+              </Link>
+            )}
             {c.numero_suivi && (
               <p className="text-sm text-ink-muted">
                 Suivi {c.transporteur ? `${c.transporteur} — ` : ""}

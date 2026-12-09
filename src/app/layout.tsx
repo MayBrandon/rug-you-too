@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { getAmbiance } from "@/lib/ambiance";
 import { AmbianceBanner } from "@/components/ambiance/AmbianceBanner";
+import { PanierProvider } from "@/lib/panier";
 import { AmbianceFx } from "@/components/ambiance/AmbianceFx";
 
 const anton = Anton({
@@ -31,11 +32,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="fr" data-ambiance={ambiance} className={`${anton.variable} ${barlow.variable}`}>
       <body className="font-body">
-        <AmbianceBanner ambiance={ambiance} />
-        <Header />
-        <main>{children}</main>
-        <Footer />
-        <AmbianceFx ambiance={ambiance} />
+        <PanierProvider>
+          <AmbianceBanner ambiance={ambiance} />
+          <Header />
+          <main>{children}</main>
+          <Footer />
+          <AmbianceFx ambiance={ambiance} />
+        </PanierProvider>
       </body>
     </html>
   );

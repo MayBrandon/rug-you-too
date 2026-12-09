@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { CommanderArticle } from "@/components/boutique/CommanderArticle";
+import { AjouterAuPanier } from "@/components/panier/AjouterAuPanier";
 
 export const dynamic = "force-dynamic";
 
@@ -36,8 +36,8 @@ export default async function ArticlePage({ params }: { params: { slug: string }
           <h1 className="font-display text-4xl uppercase">{article.nom}</h1>
           <span className="font-display text-3xl text-accent-gold">{article.prix} €</span>
           {article.description && <p className="whitespace-pre-line text-ink-muted">{article.description}</p>}
-          <p className="text-sm text-ink-faint">Tufté main. Je te contacte pour le règlement et la livraison après ta commande.</p>
-          <CommanderArticle articleId={article.id} slug={article.slug} />
+          <p className="text-sm text-ink-faint">Tufté main, fabriqué sur commande.</p>
+          <AjouterAuPanier articleId={article.id} slug={article.slug} nom={article.nom} prix={article.prix} image={article.images[0] ?? null} />
         </div>
       </div>
     </div>

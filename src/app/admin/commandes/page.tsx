@@ -49,7 +49,7 @@ export default async function AdminCommandesPage() {
             commande={{
               id: commande.id,
               demandeDevisId: commande.demande_devis_id,
-              articleNom: commande.article_id ? (articleById.get(commande.article_id) ?? "Article") : null,
+              articleNom: (commande.lignes ?? []).length > 0 ? commande.lignes.map((l) => `${l.quantite} × ${l.nom}`).join(", ") : commande.article_id ? (articleById.get(commande.article_id) ?? "Article") : null,
               adresse: commande.adresse_livraison,
               categorie: commande.demande_devis_id ? (categorieByDemandeId.get(commande.demande_devis_id) ?? null) : null,
               clientNom: profilById.get(commande.client_id)?.nom_complet ?? null,

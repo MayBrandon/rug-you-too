@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CATEGORIES, SITE_NAME } from "@/lib/constants";
 import { Button } from "@/components/ui/Button";
+import { CartLink } from "@/components/panier/CartLink";
 
 const LIENS = [
   ...CATEGORIES.map((c) => ({ href: `/${c.slug}`, label: c.label })),
@@ -27,13 +28,16 @@ export function Header() {
         ))}
       </nav>
 
-      <div className="hidden xl:block">
+      <div className="hidden items-center gap-4 xl:flex">
+        <CartLink />
         <Button href="/devis" variant="teal">
           Demander un devis
         </Button>
       </div>
 
-      <details className="group xl:hidden">
+      <div className="flex items-center gap-2 xl:hidden">
+      <CartLink />
+      <details className="group">
         <summary
           className="flex h-11 w-11 cursor-pointer list-none items-center justify-center border border-base-600 text-ink-light [&::-webkit-details-marker]:hidden"
           aria-label="Ouvrir le menu"
@@ -55,6 +59,7 @@ export function Header() {
           </div>
         </nav>
       </details>
+      </div>
     </header>
   );
 }

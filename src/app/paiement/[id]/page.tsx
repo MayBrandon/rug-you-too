@@ -1,0 +1,58 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { PayerButton } from "@/components/panier/PayerButton";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Paiement — Rug You Too" };
+
+export default async function PaiementPage({ params }: { params: { id: string } }) {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(`/auth/connexion?next=/paiement/${params.id}`);
+
+  const { data: commande } = await supabase.from("commandes").select("*").eq("id", params.id).eq("client_id", user.id).single();
+  if (!commande) notFound();
+
+  const lignes = commande.lignes ?? [];
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-10 sm:px-8 sm:py-16">
+      <h1 className="font-display text-4xl">Paiement</h1>
+
+      <div className="flex flex-col gap-3 border border-base-600 bg-base-800 p-5">
+        {lignes.length > 0 ? (
+          <ul className="flex flex-col gap-2 text-sm">
+            {lignes.map((l) => (
+              <li key={l.article_id} className="flex justify-between gap-4">
+                <span>
+                  {l.quantite} × {l.nom}
+                </span>
+                <span>{Math.round(l.prix * l.quantite * 100) / 100} €</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-ink-muted">Tapis sur mesure (devis accepté)</p>
+        )}
+        {commande.adresse_livraison && <p className="whitespace-pre-line border-t border-base-600 pt-3 text-sm text-ink-muted">Livraison : {commande.adresse_livraison}</p>}
+        <div className="flex items-baseline justify-between border-t border-base-600 pt-3">
+          <span className="uppercase text-ink-faint">Total</span>
+          <span className="font-display text-3xl text-accent-gold">{commande.prix_final} €</span>
+        </div>
+      </div>
+
+      {commande.statut === "en_attente_paiement" ? (
+        <PayerButton commandeId={commande.id} />
+      ) : (
+        <p className="text-accent-teal">Cette commande est réglée. Merci !</p>
+      )}
+
+      <Link href="/compte/commandes" className="text-sm text-accent-teal hover:underline">
+        Voir mes commandes
+      </Link>
+    </div>
+  );
+}
