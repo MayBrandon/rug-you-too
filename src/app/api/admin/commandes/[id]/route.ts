@@ -34,3 +34,18 @@ export async function PATCH(request: Request, { params }: { params: { id: string
 
   return NextResponse.json({ commande: data });
 }
+
+/** DELETE /api/admin/commandes/[id] */
+export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+  const check = await verifierAdmin();
+  if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status });
+
+  const { error } = await check.supabase.from("commandes").delete().eq("id", params.id);
+  if (error) {
+    return NextResponse.json(
+      { error: "Suppression impossible. As-tu lancé le fichier SQL « AJOUTER_SUPPRESSIONS » dans Supabase ?" },
+      { status: 500 }
+    );
+  }
+  return NextResponse.json({ ok: true });
+}

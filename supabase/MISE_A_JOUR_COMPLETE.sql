@@ -1,0 +1,268 @@
+-- MISE A JOUR COMPLETE : à coller dans Supabase > SQL Editor > Run.
+-- Sans danger même si une partie est déjà installée (ne touche pas à ton catalogue).
+
+-- ===== migrations/0006_boutique_paiement.sql =====
+-- ============================================================================
+-- 0006_boutique_paiement.sql
+-- Boutique d articles (tapis prêts à vendre) + commandes
+-- ============================================================================
+
+-- --- Articles -------------------------------------------------------------
+create table if not exists public.articles (
+  id uuid primary key default gen_random_uuid(),
+  nom text not null,
+  slug text not null unique,
+  description text,
+  prix numeric(10, 2) not null check (prix >= 0),
+  categorie public.categorie_tapis,
+  images text[] not null default '{}',
+  actif boolean not null default true,
+  ordre integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.articles enable row level security;
+
+drop policy if exists "Tout le monde voit les articles actifs" on public.articles;
+create policy "Tout le monde voit les articles actifs"
+  on public.articles for select
+  using (actif or public.is_admin());
+
+drop policy if exists "Seuls les admins gèrent les articles" on public.articles;
+create policy "Seuls les admins gèrent les articles"
+  on public.articles for all
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop trigger if exists set_updated_at on public.articles;
+create trigger set_updated_at
+  before update on public.articles
+  for each row execute procedure public.set_updated_at();
+
+-- --- Bucket public pour les photos d'articles -------------------------------
+insert into storage.buckets (id, name, public)
+values ('articles', 'articles', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Photos d'articles visibles par tous" on storage.objects;
+create policy "Photos d'articles visibles par tous"
+  on storage.objects for select
+  using (bucket_id = 'articles');
+
+drop policy if exists "Admins ajoutent des photos d'articles" on storage.objects;
+create policy "Admins ajoutent des photos d'articles"
+  on storage.objects for insert
+  with check (bucket_id = 'articles' and public.is_admin());
+
+drop policy if exists "Admins modifient les photos d'articles" on storage.objects;
+create policy "Admins modifient les photos d'articles"
+  on storage.objects for update
+  using (bucket_id = 'articles' and public.is_admin());
+
+drop policy if exists "Admins suppriment les photos d'articles" on storage.objects;
+create policy "Admins suppriment les photos d'articles"
+  on storage.objects for delete
+  using (bucket_id = 'articles' and public.is_admin());
+
+-- --- Commandes : article, lien de paiement SumUp, adresse -------------------
+alter table public.commandes alter column demande_devis_id drop not null;
+alter table public.commandes add column if not exists article_id uuid references public.articles (id);
+alter table public.commandes add column if not exists adresse_livraison text;
+
+-- --- Le client accepte un devis : la commande se crée côté base --------------
+create or replace function public.accepter_devis(p_demande uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_demande public.demandes_devis;
+  v_commande uuid;
+begin
+  select * into v_demande from public.demandes_devis
+  where id = p_demande and client_id = auth.uid();
+
+  if not found then
+    raise exception 'Demande introuvable';
+  end if;
+  if v_demande.statut <> 'devis_envoye' or v_demande.prix_propose is null then
+    raise exception 'Ce devis n''est pas en attente de réponse';
+  end if;
+
+  update public.demandes_devis set statut = 'accepte' where id = p_demande;
+
+  insert into public.commandes (demande_devis_id, client_id, prix_final)
+  values (p_demande, v_demande.client_id, v_demande.prix_propose)
+  on conflict (demande_devis_id) do nothing
+  returning id into v_commande;
+
+  return v_commande;
+end;
+$$;
+
+revoke all on function public.accepter_devis(uuid) from public;
+grant execute on function public.accepter_devis(uuid) to authenticated;
+
+-- --- Le client commande un article de la boutique ---------------------------
+create or replace function public.commander_article(p_article uuid, p_adresse text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_article public.articles;
+  v_commande uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Non authentifié';
+  end if;
+
+  select * into v_article from public.articles where id = p_article and actif;
+  if not found then
+    raise exception 'Article indisponible';
+  end if;
+
+  insert into public.commandes (client_id, article_id, prix_final, adresse_livraison)
+  values (auth.uid(), v_article.id, v_article.prix, nullif(trim(p_adresse), ''))
+  returning id into v_commande;
+
+  return v_commande;
+end;
+$$;
+
+revoke all on function public.commander_article(uuid, text) from public;
+grant execute on function public.commander_article(uuid, text) to authenticated;
+
+-- ===== migrations/0007_messages_contact.sql =====
+-- ============================================================================
+-- 0007_messages_contact.sql — Formulaire de contact du site
+-- ============================================================================
+
+create table if not exists public.messages_contact (
+  id uuid primary key default gen_random_uuid(),
+  nom text not null,
+  email text not null,
+  telephone text,
+  sujet text,
+  message text not null,
+  traite boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table public.messages_contact enable row level security;
+
+drop policy if exists "Tout le monde peut envoyer un message" on public.messages_contact;
+create policy "Tout le monde peut envoyer un message"
+  on public.messages_contact for insert
+  to anon, authenticated
+  with check (true);
+
+drop policy if exists "Seuls les admins lisent les messages" on public.messages_contact;
+create policy "Seuls les admins lisent les messages"
+  on public.messages_contact for select
+  using (public.is_admin());
+
+drop policy if exists "Seuls les admins modifient les messages" on public.messages_contact;
+create policy "Seuls les admins modifient les messages"
+  on public.messages_contact for update
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "Seuls les admins suppriment les messages" on public.messages_contact;
+create policy "Seuls les admins suppriment les messages"
+  on public.messages_contact for delete
+  using (public.is_admin());
+
+-- ===== migrations/0008_reglages_ambiance.sql =====
+-- ============================================================================
+-- 0008_reglages_ambiance.sql — Réglages du site (ambiance saisonnière)
+-- ============================================================================
+
+create table if not exists public.reglages (
+  cle text primary key,
+  valeur text not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.reglages enable row level security;
+
+drop policy if exists "Tout le monde lit les réglages" on public.reglages;
+create policy "Tout le monde lit les réglages"
+  on public.reglages for select
+  using (true);
+
+drop policy if exists "Seuls les admins écrivent les réglages" on public.reglages;
+create policy "Seuls les admins écrivent les réglages"
+  on public.reglages for all
+  using (public.is_admin())
+  with check (public.is_admin());
+
+insert into public.reglages (cle, valeur) values ('ambiance', 'aucune')
+on conflict (cle) do nothing;
+
+-- ===== migrations/0009_images_contact.sql =====
+-- ============================================================================
+-- 0009_images_contact.sql — Images jointes au formulaire de contact
+-- (à lancer APRÈS 0007_messages_contact.sql)
+-- ============================================================================
+
+alter table public.messages_contact add column if not exists fichiers text[] not null default '{}';
+
+-- Bucket privé : images uniquement, 10 Mo maximum par fichier.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('contact-uploads', 'contact-uploads', false, 10485760, array['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif'])
+on conflict (id) do update
+  set file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Tout le monde peut joindre une image au contact" on storage.objects;
+create policy "Tout le monde peut joindre une image au contact"
+  on storage.objects for insert
+  to anon, authenticated
+  with check (bucket_id = 'contact-uploads' and (storage.foldername(name))[1] = 'contact');
+
+drop policy if exists "Les admins lisent les images du contact" on storage.objects;
+create policy "Les admins lisent les images du contact"
+  on storage.objects for select
+  using (bucket_id = 'contact-uploads' and public.is_admin());
+
+drop policy if exists "Les admins suppriment les images du contact" on storage.objects;
+create policy "Les admins suppriment les images du contact"
+  on storage.objects for delete
+  using (bucket_id = 'contact-uploads' and public.is_admin());
+
+-- ===== migrations/0010_articles_categories.sql =====
+-- ============================================================================
+-- 0010_articles_categories.sql — Un article peut appartenir à plusieurs catégories
+-- ============================================================================
+
+alter table public.articles
+  add column if not exists categories public.categorie_tapis[] not null default '{}';
+
+update public.articles
+set categories = array[categorie]
+where categorie is not null and categories = '{}';
+
+-- ===== migrations/0011_suppressions_admin.sql =====
+-- ============================================================================
+-- 0011_suppressions_admin.sql — L'admin peut supprimer demandes et commandes
+-- ============================================================================
+
+drop policy if exists "Seuls les admins suppriment une demande" on public.demandes_devis;
+create policy "Seuls les admins suppriment une demande"
+  on public.demandes_devis for delete
+  using (public.is_admin());
+
+drop policy if exists "Seuls les admins suppriment une commande" on public.commandes;
+create policy "Seuls les admins suppriment une commande"
+  on public.commandes for delete
+  using (public.is_admin());
+
+-- Supprimer une demande supprime aussi sa commande.
+alter table public.commandes drop constraint if exists commandes_demande_devis_id_fkey;
+alter table public.commandes
+  add constraint commandes_demande_devis_id_fkey
+  foreign key (demande_devis_id) references public.demandes_devis (id) on delete cascade;

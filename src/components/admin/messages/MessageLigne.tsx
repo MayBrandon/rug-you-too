@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { BoutonSupprimer } from "@/components/admin/BoutonSupprimer";
 
 export type MessageData = {
   id: string;
@@ -68,10 +69,11 @@ export function MessageLigne({ m }: { m: MessageData }) {
           )}
         </div>
       )}
-      <div>
+      <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={basculer} className="border border-base-600 px-3 py-2 text-xs uppercase hover:border-accent-pink">
           {m.traite ? "Remettre à traiter" : "Marquer comme traité"}
         </button>
+        <BoutonSupprimer url={`/api/admin/messages/${m.id}`} question="Supprimer ce message et ses images ?" />
       </div>
       {erreur && <p className="text-xs text-accent-pink">{erreur}</p>}
     </div>

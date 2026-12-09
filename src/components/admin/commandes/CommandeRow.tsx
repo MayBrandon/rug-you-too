@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { BoutonSupprimer } from "@/components/admin/BoutonSupprimer";
 import { STATUTS_COMMANDE_LABELS } from "@/lib/constants";
 import type { StatutCommande, CategorieTapis } from "@/types/database.types";
 
@@ -140,6 +141,7 @@ export function CommandeRow({ commande }: { commande: CommandeRowData }) {
         )}
       </div>
       {erreur && <p className="text-xs text-accent-pink">{erreur}</p>}
+      <BoutonSupprimer url={`/api/admin/commandes/${commande.id}`} question="Supprimer cette commande ?" />
     </div>
   );
 }

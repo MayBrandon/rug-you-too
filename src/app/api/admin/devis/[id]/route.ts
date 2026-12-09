@@ -56,3 +56,28 @@ export async function POST(request: Request, { params }: { params: { id: string 
 
   return NextResponse.json({ ok: true });
 }
+
+/** DELETE /api/admin/devis/[id] — supprime la demande, sa commande éventuelle et ses fichiers. */
+export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+  const check = await verifierAdmin();
+  if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status });
+
+  const { data: demande } = await check.supabase
+    .from("demandes_devis")
+    .select("fichiers_urls")
+    .eq("id", params.id)
+    .single();
+
+  const { error } = await check.supabase.from("demandes_devis").delete().eq("id", params.id);
+  if (error) {
+    return NextResponse.json(
+      { error: "Suppression impossible. As-tu lancé le fichier SQL « AJOUTER_SUPPRESSIONS » dans Supabase ?" },
+      { status: 500 }
+    );
+  }
+
+  if (demande?.fichiers_urls?.length) {
+    await check.supabase.storage.from("devis-uploads").remove(demande.fichiers_urls);
+  }
+  return NextResponse.json({ ok: true });
+}

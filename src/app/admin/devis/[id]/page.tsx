@@ -1,3 +1,4 @@
+import { BoutonSupprimer } from "@/components/admin/BoutonSupprimer";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { STATUTS_DEVIS_LABELS } from "@/lib/constants";
@@ -76,7 +77,14 @@ export default async function AdminDevisDetailPage({ params }: { params: { id: s
             {client?.telephone ? ` — ${client.telephone}` : ""}
           </p>
         </div>
-        {demande.statut === "nouvelle" && <PrendreEnCharge demandeId={demande.id} />}
+        <div className="flex flex-col items-end gap-2">
+          {demande.statut === "nouvelle" && <PrendreEnCharge demandeId={demande.id} />}
+          <BoutonSupprimer
+            url={`/api/admin/devis/${demande.id}`}
+            question="Supprimer cette demande (et sa commande, ses images) ? Action définitive."
+            apres="/admin/demandes"
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
