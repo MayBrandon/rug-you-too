@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/Button";
 
 export function Hero() {
   return (
-    <section className="relative flex flex-col items-stretch gap-10 overflow-hidden lg:flex-row lg:items-center lg:gap-16 border-b-[6px] border-accent-pink bg-gradient-to-br from-base-900 via-[#2A123C] to-[#3C1240] px-6 py-14 md:px-8 md:py-20 xl:px-16 xl:py-24">
+    <section className="relative flex flex-col items-stretch gap-10 overflow-hidden lg:flex-row lg:items-center lg:gap-16 border-b-[6px] border-accent-pink bg-gradient-to-br from-base-900 via-hero-via to-hero-to px-6 py-14 md:px-8 md:py-20 xl:px-16 xl:py-24">
       <div className="z-10 flex max-w-[580px] flex-col gap-6">
         <span className="inline-flex w-fit -skew-x-[8deg] bg-accent-gold px-4 py-2 text-sm font-bold uppercase tracking-wide text-base-950">
           <span className="block skew-x-[8deg]">100% sur mesure</span>

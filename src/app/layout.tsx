@@ -4,6 +4,9 @@ import "./globals.css";
 import { SITE_NAME } from "@/lib/constants";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { getAmbiance } from "@/lib/ambiance";
+import { AmbianceBanner } from "@/components/ambiance/AmbianceBanner";
+import { AmbianceFx } from "@/components/ambiance/AmbianceFx";
 
 const anton = Anton({
   subsets: ["latin"],
@@ -23,13 +26,16 @@ export const metadata: Metadata = {
     "Configure ton tapis sur mesure — voiture, sol, mur ou bureau — et reçois un devis gratuit.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const ambiance = await getAmbiance();
   return (
-    <html lang="fr" className={`${anton.variable} ${barlow.variable}`}>
+    <html lang="fr" data-ambiance={ambiance} className={`${anton.variable} ${barlow.variable}`}>
       <body className="font-body">
+        <AmbianceBanner ambiance={ambiance} />
         <Header />
         <main>{children}</main>
         <Footer />
+        <AmbianceFx ambiance={ambiance} />
       </body>
     </html>
   );

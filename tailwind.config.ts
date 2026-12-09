@@ -7,22 +7,26 @@ const config: Config = {
     extend: {
       colors: {
         base: {
-          950: "#120E1C",
-          900: "#1B1030",
-          800: "#1B1428",
-          700: "#241933",
-          600: "#322246",
+          950: "rgb(var(--base-950) / <alpha-value>)",
+          900: "rgb(var(--base-900) / <alpha-value>)",
+          800: "rgb(var(--base-800) / <alpha-value>)",
+          700: "rgb(var(--base-700) / <alpha-value>)",
+          600: "rgb(var(--base-600) / <alpha-value>)",
         },
         accent: {
-          pink: "#FF3D9A",
-          gold: "#FFC94D",
-          teal: "#2DE0C4",
-          violet: "#7A3DFF",
+          pink: "rgb(var(--accent-pink) / <alpha-value>)",
+          gold: "rgb(var(--accent-gold) / <alpha-value>)",
+          teal: "rgb(var(--accent-teal) / <alpha-value>)",
+          violet: "rgb(var(--accent-violet) / <alpha-value>)",
         },
         ink: {
-          light: "#FBF3E7",
-          muted: "#C8BFDB",
-          faint: "#6B5C82",
+          light: "rgb(var(--ink-light) / <alpha-value>)",
+          muted: "rgb(var(--ink-muted) / <alpha-value>)",
+          faint: "rgb(var(--ink-faint) / <alpha-value>)",
+        },
+        hero: {
+          via: "rgb(var(--hero-via) / <alpha-value>)",
+          to: "rgb(var(--hero-to) / <alpha-value>)",
         },
       },
       fontFamily: {

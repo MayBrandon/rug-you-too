@@ -106,6 +106,12 @@ type MessageContactRow = {
   created_at: string;
 };
 
+type ReglageRow = {
+  cle: string;
+  valeur: string;
+  updated_at: string;
+};
+
 type CommandeRow = {
   id: string;
   demande_devis_id: string | null;
@@ -161,6 +167,12 @@ export interface Database {
         Row: MessageContactRow;
         Insert: Partial<MessageContactRow> & Pick<MessageContactRow, "nom" | "email" | "message">;
         Update: Partial<MessageContactRow>;
+        Relationships: [];
+      };
+      reglages: {
+        Row: ReglageRow;
+        Insert: Partial<ReglageRow> & Pick<ReglageRow, "cle" | "valeur">;
+        Update: Partial<ReglageRow>;
         Relationships: [];
       };
       articles: {

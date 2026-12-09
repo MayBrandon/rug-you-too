@@ -9,6 +9,7 @@ const NAV_ADMIN = [
   { href: "/admin/articles", label: "Boutique" },
   { href: "/admin/commandes", label: "Commandes" },
   { href: "/admin/messages", label: "Messages" },
+  { href: "/admin/ambiance", label: "Ambiance" },
 ];
 
 /**

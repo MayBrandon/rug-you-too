@@ -2,6 +2,70 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Couleurs du site en variables (R G B) : l'ambiance saisonnière
+   (data-ambiance sur <html>, réglée depuis /admin/ambiance) les remplace. */
+:root {
+  --base-950: 18 14 28;
+  --base-900: 27 16 48;
+  --base-800: 27 20 40;
+  --base-700: 36 25 51;
+  --base-600: 50 34 70;
+  --accent-pink: 255 61 154;
+  --accent-gold: 255 201 77;
+  --accent-teal: 45 224 196;
+  --accent-violet: 122 61 255;
+  --ink-light: 251 243 231;
+  --ink-muted: 200 191 219;
+  --ink-faint: 107 92 130;
+  --hero-via: 42 18 60;
+  --hero-to: 60 18 64;
+}
+
+html[data-ambiance="noel"] {
+  --base-950: 12 22 17;
+  --base-900: 16 38 27;
+  --base-800: 18 32 24;
+  --base-700: 26 47 35;
+  --base-600: 40 66 47;
+  --accent-pink: 230 57 70;
+  --accent-gold: 244 201 93;
+  --accent-teal: 74 214 130;
+  --accent-violet: 31 138 91;
+  --ink-faint: 120 150 132;
+  --hero-via: 20 52 36;
+  --hero-to: 74 20 28;
+}
+
+html[data-ambiance="nouvel-an"] {
+  --base-950: 9 9 18;
+  --base-900: 16 17 31;
+  --base-800: 17 18 29;
+  --base-700: 26 28 46;
+  --base-600: 43 46 72;
+  --accent-pink: 232 196 104;
+  --accent-gold: 255 255 255;
+  --accent-teal: 143 184 255;
+  --accent-violet: 181 140 255;
+  --ink-faint: 120 124 160;
+  --hero-via: 20 22 48;
+  --hero-to: 46 36 78;
+}
+
+html[data-ambiance="saint-valentin"] {
+  --base-950: 26 11 18;
+  --base-900: 42 15 28;
+  --base-800: 36 15 25;
+  --base-700: 51 20 35;
+  --base-600: 74 29 50;
+  --accent-pink: 255 77 141;
+  --accent-gold: 255 179 199;
+  --accent-teal: 255 143 163;
+  --accent-violet: 194 30 86;
+  --ink-faint: 160 110 130;
+  --hero-via: 70 18 42;
+  --hero-to: 110 20 56;
+}
+
 body {
   background-color: theme("colors.base.950");
   color: theme("colors.ink.light");
@@ -9,4 +73,27 @@ body {
 
 h1, h2, h3, .font-display {
   text-transform: uppercase;
+}
+
+/* Effets d'ambiance (neige, confettis, cœurs) — désactivés si l'appareil
+   demande moins d'animations. */
+@keyframes ambiance-chute {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate3d(var(--derive, 20px), 110vh, 0) rotate(360deg); opacity: 0.9; }
+}
+@keyframes ambiance-monte {
+  0% { transform: translate3d(0, 105vh, 0) rotate(-10deg); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translate3d(var(--derive, 20px), -10vh, 0) rotate(10deg); opacity: 0; }
+}
+.ambiance-particule {
+  position: absolute;
+  top: 0;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambiance-particule { animation: none; opacity: 0.5; }
 }

@@ -27,7 +27,7 @@ export async function CategoryLanding({ categorie }: { categorie: CategorieTapis
 
   return (
     <div className="flex flex-col">
-      <section className="flex flex-col gap-6 border-b-[6px] border-accent-pink bg-gradient-to-br from-base-900 via-[#2A123C] to-[#3C1240] px-8 py-20 md:px-16">
+      <section className="flex flex-col gap-6 border-b-[6px] border-accent-pink bg-gradient-to-br from-base-900 via-hero-via to-hero-to px-8 py-20 md:px-16">
         <span className="w-fit -skew-x-[8deg] bg-accent-gold px-4 py-2 text-sm font-bold uppercase tracking-wide text-base-950">
           <span className="block skew-x-[8deg]">Tapis {meta.label.toLowerCase()} — tufté à la main, sur mesure</span>
         </span>
