@@ -6,7 +6,8 @@ export function Footer() {
     <footer className="flex flex-col gap-10 border-t-[3px] border-accent-pink bg-base-800 px-6 py-12 md:px-8 md:py-16 xl:px-16 text-ink-faint">
       <div className="flex flex-col justify-between gap-10 md:flex-row">
         <div className="flex max-w-[320px] flex-col gap-4">
-          <span className="font-display text-xl uppercase text-ink-light">{SITE_NAME}</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt={SITE_NAME} className="h-14 w-auto" />
           <p className="text-[15px] leading-snug">
             Tapis personnalisés pour voiture, sol, mur et bureau. Nom de domaine à définir.
           </p>

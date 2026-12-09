@@ -14,10 +14,8 @@ export function Header() {
   return (
     <header className="relative flex h-[72px] items-center justify-between border-b-[3px] border-accent-pink bg-base-800 px-5 md:h-[88px] md:px-8 xl:px-16">
       <Link href="/" className="flex items-center gap-3">
-        <span className="flex h-[38px] w-[38px] -skew-x-[8deg] items-center justify-center bg-gradient-to-br from-accent-pink to-accent-violet md:h-[42px] md:w-[42px]">
-          <span className="skew-x-[8deg] font-display text-xl text-base-950">R</span>
-        </span>
-        <span className="font-display text-xl uppercase md:text-2xl">{SITE_NAME}</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt={SITE_NAME} className="h-[46px] w-auto md:h-[56px]" />
       </Link>
 
       <nav className="hidden items-center gap-6 text-base font-semibold uppercase tracking-wide text-ink-muted xl:flex xl:gap-9">
