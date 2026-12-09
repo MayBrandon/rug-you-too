@@ -29,6 +29,7 @@ export default async function PaiementPage({ params }: { params: { id: string } 
               <li key={l.article_id} className="flex justify-between gap-4">
                 <span>
                   {l.quantite} × {l.nom}
+                  {l.personnalisation ? <span className="block text-xs text-ink-faint">Perso : {l.personnalisation}</span> : null}
                 </span>
                 <span>{Math.round(l.prix * l.quantite * 100) / 100} €</span>
               </li>

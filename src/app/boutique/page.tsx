@@ -56,6 +56,12 @@ export default async function BoutiquePage({ searchParams }: { searchParams: { c
             ) : (
               <div className="flex aspect-square w-full items-center justify-center bg-base-700 text-sm text-ink-faint">Photo à venir</div>
             )}
+            {(a.stock === 0 || a.personnalisable) && (
+              <div className="flex flex-wrap gap-2 text-[11px] font-bold uppercase">
+                {a.stock === 0 && <span className="bg-accent-gold px-2 py-1 text-base-950">Épuisé</span>}
+                {a.personnalisable && <span className="bg-accent-teal px-2 py-1 text-base-950">Personnalisable</span>}
+              </div>
+            )}
             <div className="flex items-baseline justify-between gap-3">
               <span className="font-semibold group-hover:text-accent-pink">{a.nom}</span>
               <span className="font-display text-xl text-accent-gold">{a.prix} €</span>

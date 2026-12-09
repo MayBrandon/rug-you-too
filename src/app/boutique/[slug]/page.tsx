@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { AjouterAuPanier } from "@/components/panier/AjouterAuPanier";
+import { ContactForm } from "@/components/contact/ContactForm";
 
 export const dynamic = "force-dynamic";
 
@@ -36,8 +37,34 @@ export default async function ArticlePage({ params }: { params: { slug: string }
           <h1 className="font-display text-4xl uppercase">{article.nom}</h1>
           <span className="font-display text-3xl text-accent-gold">{article.prix} €</span>
           {article.description && <p className="whitespace-pre-line text-ink-muted">{article.description}</p>}
-          <p className="text-sm text-ink-faint">Tufté main, fabriqué sur commande.</p>
-          <AjouterAuPanier articleId={article.id} slug={article.slug} nom={article.nom} prix={article.prix} image={article.images[0] ?? null} />
+          {article.personnalisable && (
+            <span className="w-fit bg-accent-teal px-3 py-1 text-xs font-bold uppercase text-base-950">Personnalisable</span>
+          )}
+          {article.stock === 0 ? (
+            <div className="flex flex-col gap-4 border-2 border-accent-gold bg-base-800 p-5">
+              <p className="font-display text-xl text-accent-gold">Plus en stock</p>
+              <p className="whitespace-pre-line text-sm text-ink-muted">
+                {article.note_rupture || "Cet article n'est plus disponible pour le moment. Laisse-moi un message : je peux te le refaire ou te prévenir quand il revient."}
+              </p>
+              <ContactForm
+                sujetInitial={`Article : ${article.nom}`}
+                messageInitial={`Bonjour, l'article « ${article.nom} » n'est plus en stock. Pouvez-vous me le refaire ou me prévenir de son retour ?`}
+              />
+            </div>
+          ) : (
+            <>
+              <p className="text-sm text-ink-faint">Tufté main, fabriqué sur commande.</p>
+              <AjouterAuPanier
+                articleId={article.id}
+                slug={article.slug}
+                nom={article.nom}
+                prix={article.prix}
+                image={article.images[0] ?? null}
+                personnalisable={article.personnalisable}
+                stock={article.stock}
+              />
+            </>
+          )}
         </div>
       </div>
     </div>

@@ -8,8 +8,8 @@ import { compresserImage } from "@/lib/compresser-image";
 const CHAMP =
   "border border-base-600 bg-base-800 p-3 text-base text-ink-light focus:border-accent-pink focus:outline-none";
 
-export function ContactForm() {
-  const [valeurs, setValeurs] = useState({ nom: "", email: "", telephone: "", sujet: "", message: "", site: "" });
+export function ContactForm({ sujetInitial = "", messageInitial = "" }: { sujetInitial?: string; messageInitial?: string }) {
+  const [valeurs, setValeurs] = useState({ nom: "", email: "", telephone: "", sujet: sujetInitial, message: messageInitial, site: "" });
   const [fichiers, setFichiers] = useState<{ chemin: string; nom: string }[]>([]);
   const [televersement, setTeleversement] = useState(false);
   const [envoi, setEnvoi] = useState(false);

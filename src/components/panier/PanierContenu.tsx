@@ -12,7 +12,7 @@ const CHAMP = "border border-base-600 bg-base-800 p-3 text-base text-ink-light f
 
 export function PanierContenu() {
   const router = useRouter();
-  const { lignes, total, pret, changerQuantite, retirer, vider } = usePanier();
+  const { lignes, total, pret, changerQuantite, changerPersonnalisation, retirer, vider } = usePanier();
   const { user, loading } = useUser();
   const [adresse, setAdresse] = useState("");
   const [envoi, setEnvoi] = useState(false);
@@ -38,7 +38,7 @@ export function PanierContenu() {
     setEnvoi(true);
     const supabase = createClient();
     const { data, error } = await supabase.rpc("creer_commande_panier", {
-      p_items: lignes.map((l) => ({ article_id: l.articleId, quantite: l.quantite })),
+      p_items: lignes.map((l) => ({ article_id: l.articleId, quantite: l.quantite, personnalisation: l.personnalisation })),
       p_adresse: adresse,
     });
     setEnvoi(false);
@@ -80,6 +80,19 @@ export function PanierContenu() {
             <button type="button" onClick={() => retirer(l.articleId)} className="text-xs uppercase text-accent-pink hover:underline">
               Retirer
             </button>
+            {l.personnalisation !== "" && (
+              <label className="flex w-full flex-col gap-1 text-xs text-ink-faint">
+                Personnalisation
+                <textarea
+                  value={l.personnalisation}
+                  onChange={(e) => changerPersonnalisation(l.articleId, e.target.value)}
+                  rows={2}
+                  maxLength={1000}
+                  className="border border-base-600 bg-base-900 p-2 text-base text-ink-light focus:border-accent-pink focus:outline-none"
+                />
+              </label>
+            )}
+            {l.stockMax !== null && l.quantite >= l.stockMax && <p className="w-full text-xs text-accent-gold">Quantité maximum en stock atteinte.</p>}
           </li>
         ))}
       </ul>

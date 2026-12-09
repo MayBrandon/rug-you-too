@@ -89,6 +89,9 @@ type ArticleRow = {
   prix: number;
   categorie: CategorieTapis | null;
   categories: CategorieTapis[];
+  personnalisable: boolean;
+  stock: number | null;
+  note_rupture: string | null;
   images: string[];
   actif: boolean;
   ordre: number;
@@ -119,7 +122,7 @@ type CommandeRow = {
   demande_devis_id: string | null;
   article_id: string | null;
   adresse_livraison: string | null;
-  lignes: { article_id: string; nom: string; prix: number; quantite: number }[];
+  lignes: { article_id: string; nom: string; prix: number; quantite: number; personnalisation?: string | null }[];
   sumup_checkout_id: string | null;
   sumup_checkout_url: string | null;
   client_id: string;
@@ -190,7 +193,7 @@ export interface Database {
     Views: Record<string, never>;
     Functions: {
       accepter_devis: { Args: { p_demande: string }; Returns: string };
-      creer_commande_panier: { Args: { p_items: { article_id: string; quantite: number }[]; p_adresse: string }; Returns: string };
+      creer_commande_panier: { Args: { p_items: { article_id: string; quantite: number; personnalisation?: string }[]; p_adresse: string }; Returns: string };
       commander_article: { Args: { p_article: string; p_adresse: string }; Returns: string };
     };
     Enums: {

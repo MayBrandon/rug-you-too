@@ -14,6 +14,9 @@ type Article = {
   categories: CategorieTapis[];
   images: string[];
   actif: boolean;
+  personnalisable: boolean;
+  stock: number | null;
+  note_rupture: string | null;
 };
 
 const CATEGORIES_CHOIX: { slug: CategorieTapis; label: string }[] = [
@@ -50,6 +53,31 @@ function ChoixCategories({ valeur, onChange }: { valeur: CategorieTapis[]; onCha
   );
 }
 
+function ChampsStock({
+  personnalisable, setPersonnalisable, stock, setStock, note, setNote,
+}: {
+  personnalisable: boolean; setPersonnalisable: (v: boolean) => void;
+  stock: string; setStock: (v: string) => void;
+  note: string; setNote: (v: string) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <label className="flex items-center gap-3 text-sm">
+        <input type="checkbox" checked={personnalisable} onChange={(e) => setPersonnalisable(e.target.checked)} className="h-5 w-5 accent-[#2DE0C4]" />
+        Article personnalisable (le client peut écrire sa personnalisation)
+      </label>
+      <label className="flex w-full flex-col gap-1 text-xs text-ink-faint sm:w-72">
+        Quantité en stock (laisse vide = pas de limite, 0 = épuisé)
+        <input value={stock} onChange={(e) => setStock(e.target.value.replace(/[^0-9]/g, ""))} inputMode="numeric" className={CHAMP} placeholder="Ex : 5" />
+      </label>
+      <label className="flex flex-col gap-1 text-xs text-ink-faint">
+        Note affichée quand l&apos;article est épuisé (facultatif)
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className={CHAMP} placeholder="Ex : Retour en stock mi-janvier, écris-moi pour le réserver." />
+      </label>
+    </div>
+  );
+}
+
 const CHAMP =
   "border border-base-600 bg-base-950 p-2 text-base focus:border-accent-pink focus:outline-none";
 
@@ -76,6 +104,9 @@ export function ArticlesManager({ articles }: { articles: Article[] }) {
   const [prix, setPrix] = useState("");
   const [categories, setCategories] = useState<CategorieTapis[]>([]);
   const [images, setImages] = useState<string[]>([]);
+  const [personnalisable, setPersonnalisable] = useState(false);
+  const [stock, setStock] = useState("");
+  const [noteRupture, setNoteRupture] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -96,7 +127,7 @@ export function ArticlesManager({ articles }: { articles: Article[] }) {
     const res = await fetch("/api/admin/articles", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nom, description, prix, categories, images }),
+      body: JSON.stringify({ nom, description, prix, categories, images, personnalisable, stock: stock === "" ? null : Number(stock), noteRupture }),
     });
     setEnvoi(false);
     if (!res.ok) {
@@ -109,6 +140,9 @@ export function ArticlesManager({ articles }: { articles: Article[] }) {
     setPrix("");
     setCategories([]);
     setImages([]);
+    setPersonnalisable(false);
+    setStock("");
+    setNoteRupture("");
     router.refresh();
   }
 
@@ -134,6 +168,8 @@ export function ArticlesManager({ articles }: { articles: Article[] }) {
           Description
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className={CHAMP} />
         </label>
+
+        <ChampsStock personnalisable={personnalisable} setPersonnalisable={setPersonnalisable} stock={stock} setStock={setStock} note={noteRupture} setNote={setNoteRupture} />
 
         <div className="flex flex-wrap items-center gap-3">
           {images.map((url) => (
@@ -181,6 +217,9 @@ function ArticleLigne({ article }: { article: Article }) {
   const [prix, setPrix] = useState(String(article.prix));
   const [categories, setCategories] = useState<CategorieTapis[]>(article.categories ?? []);
   const [images, setImages] = useState<string[]>(article.images);
+  const [personnalisable, setPersonnalisable] = useState(article.personnalisable);
+  const [stock, setStock] = useState(article.stock === null ? "" : String(article.stock));
+  const [noteRupture, setNoteRupture] = useState(article.note_rupture ?? "");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -212,7 +251,7 @@ function ArticleLigne({ article }: { article: Article }) {
 
   async function enregistrer() {
     setEnvoi(true);
-    const ok = await maj({ nom, description, prix, categories, images });
+    const ok = await maj({ nom, description, prix, categories, images, personnalisable, stock: stock === "" ? null : Number(stock), noteRupture });
     setEnvoi(false);
     if (ok) setEdition(false);
   }
@@ -223,6 +262,9 @@ function ArticleLigne({ article }: { article: Article }) {
     setPrix(String(article.prix));
     setCategories(article.categories ?? []);
     setImages(article.images);
+    setPersonnalisable(article.personnalisable);
+    setStock(article.stock === null ? "" : String(article.stock));
+    setNoteRupture(article.note_rupture ?? "");
     setErreur(null);
     setEdition(false);
   }
@@ -259,6 +301,7 @@ function ArticleLigne({ article }: { article: Article }) {
           Description
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className={CHAMP} />
         </label>
+        <ChampsStock personnalisable={personnalisable} setPersonnalisable={setPersonnalisable} stock={stock} setStock={setStock} note={noteRupture} setNote={setNoteRupture} />
         <div className="flex flex-wrap items-center gap-3">
           {images.map((url) => (
             <div key={url} className="relative">
@@ -315,6 +358,8 @@ function ArticleLigne({ article }: { article: Article }) {
         <div className="text-xs text-ink-faint">
           {article.actif ? "En ligne" : "Masqué"}
           {(article.categories ?? []).length > 0 ? ` · ${(article.categories ?? []).join(", ")}` : ""}
+          {article.personnalisable ? " · Personnalisable" : ""}
+          {article.stock === null ? "" : article.stock === 0 ? " · Épuisé" : ` · Stock : ${article.stock}`}
         </div>
       </div>
       <span className="font-display text-xl text-accent-gold">{article.prix} €</span>

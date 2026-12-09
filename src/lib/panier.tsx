@@ -9,6 +9,8 @@ export type LignePanier = {
   prix: number;
   image: string | null;
   quantite: number;
+  stockMax: number | null;
+  personnalisation: string;
 };
 
 type PanierContexte = {
@@ -17,6 +19,7 @@ type PanierContexte = {
   nombre: number;
   pret: boolean;
   ajouter: (ligne: Omit<LignePanier, "quantite">) => void;
+  changerPersonnalisation: (articleId: string, texte: string) => void;
   changerQuantite: (articleId: string, quantite: number) => void;
   retirer: (articleId: string) => void;
   vider: () => void;
@@ -32,7 +35,10 @@ export function PanierProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const brut = window.localStorage.getItem(CLE);
-      if (brut) setLignes(JSON.parse(brut) as LignePanier[]);
+      if (brut) {
+        const lues = JSON.parse(brut) as Partial<LignePanier>[];
+        setLignes(lues.map((x) => ({ stockMax: null, personnalisation: "", ...x }) as LignePanier));
+      }
     } catch {
       // panier illisible : on repart de zéro
     }
@@ -52,17 +58,25 @@ export function PanierProvider({ children }: { children: React.ReactNode }) {
     setLignes((l) => {
       const existante = l.find((x) => x.articleId === ligne.articleId);
       if (existante) {
-        return l.map((x) => (x.articleId === ligne.articleId ? { ...x, quantite: Math.min(20, x.quantite + 1) } : x));
+        return l.map((x) =>
+          x.articleId === ligne.articleId
+            ? { ...x, stockMax: ligne.stockMax, personnalisation: ligne.personnalisation || x.personnalisation, quantite: Math.min(ligne.stockMax ?? 20, 20, x.quantite + 1) }
+            : x
+        );
       }
       return [...l, { ...ligne, quantite: 1 }];
     });
+  }, []);
+
+  const changerPersonnalisation = useCallback((articleId: string, texte: string) => {
+    setLignes((l) => l.map((x) => (x.articleId === articleId ? { ...x, personnalisation: texte } : x)));
   }, []);
 
   const changerQuantite = useCallback((articleId: string, quantite: number) => {
     setLignes((l) =>
       quantite <= 0
         ? l.filter((x) => x.articleId !== articleId)
-        : l.map((x) => (x.articleId === articleId ? { ...x, quantite: Math.min(20, quantite) } : x))
+        : l.map((x) => (x.articleId === articleId ? { ...x, quantite: Math.min(x.stockMax ?? 20, 20, quantite) } : x))
     );
   }, []);
 
@@ -76,11 +90,12 @@ export function PanierProvider({ children }: { children: React.ReactNode }) {
       nombre: lignes.reduce((s, x) => s + x.quantite, 0),
       pret,
       ajouter,
+      changerPersonnalisation,
       changerQuantite,
       retirer,
       vider,
     }),
-    [lignes, pret, ajouter, changerQuantite, retirer, vider]
+    [lignes, pret, ajouter, changerPersonnalisation, changerQuantite, retirer, vider]
   );
 
   return <Ctx.Provider value={valeur}>{children}</Ctx.Provider>;
