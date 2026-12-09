@@ -18,6 +18,9 @@ export function Header() {
             {c.label}
           </Link>
         ))}
+        <Link href="/boutique" className="hover:text-accent-pink">
+          Boutique
+        </Link>
         <Link href="/comment-ca-marche" className="hover:text-accent-pink">
           Le process
         </Link>

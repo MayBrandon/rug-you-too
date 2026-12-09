@@ -6,6 +6,7 @@ const NAV_ADMIN = [
   { href: "/admin", label: "Tableau de bord" },
   { href: "/admin/demandes", label: "Demandes" },
   { href: "/admin/produits", label: "Catalogue" },
+  { href: "/admin/articles", label: "Boutique" },
   { href: "/admin/commandes", label: "Commandes" },
 ];
 

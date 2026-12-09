@@ -8,7 +8,9 @@ import type { StatutCommande, CategorieTapis } from "@/types/database.types";
 
 export interface CommandeRowData {
   id: string;
-  demandeDevisId: string;
+  demandeDevisId: string | null;
+  articleNom: string | null;
+  adresse: string | null;
   categorie: CategorieTapis | null;
   clientNom: string | null;
   clientTelephone: string | null;
@@ -68,13 +70,15 @@ export function CommandeRow({ commande }: { commande: CommandeRowData }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="font-semibold uppercase">
-            Tapis {commande.categorie ?? "—"}
-            <Link
-              href={`/admin/devis/${commande.demandeDevisId}`}
-              className="ml-2 text-xs font-normal normal-case text-accent-teal hover:underline"
-            >
-              voir la demande
-            </Link>
+            {commande.articleNom ?? `Tapis ${commande.categorie ?? "—"}`}
+            {commande.demandeDevisId && (
+              <Link
+                href={`/admin/devis/${commande.demandeDevisId}`}
+                className="ml-2 text-xs font-normal normal-case text-accent-teal hover:underline"
+              >
+                voir la demande
+              </Link>
+            )}
           </div>
           <div className="text-xs text-ink-faint">
             {commande.clientNom ?? "Client sans nom"}
@@ -89,6 +93,7 @@ export function CommandeRow({ commande }: { commande: CommandeRowData }) {
         </div>
         <span className="font-display text-xl text-accent-gold">{commande.prixFinal} €</span>
       </div>
+      {commande.adresse && <p className="text-xs text-ink-muted">Livraison : {commande.adresse}</p>}
 
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-xs text-ink-faint">

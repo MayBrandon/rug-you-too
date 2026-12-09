@@ -1,0 +1,44 @@
+import { NextResponse } from "next/server";
+import { verifierAdmin } from "@/lib/admin/verifier-admin";
+import { articleUpdateSchema } from "@/lib/validations/articles";
+
+/** PATCH /api/admin/articles/[id] — modifie un article (prix, photos, visibilité…). */
+export async function PATCH(request: Request, { params }: { params: { id: string } }) {
+  const check = await verifierAdmin();
+  if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status });
+
+  const parsed = articleUpdateSchema.safeParse(await request.json());
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+  }
+
+  const { description, ...reste } = parsed.data;
+
+  const { data, error } = await check.supabase
+    .from("articles")
+    .update({
+      ...reste,
+      ...(description !== undefined ? { description: description || null } : {}),
+    })
+    .eq("id", params.id)
+    .select()
+    .single();
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return NextResponse.json({ article: data });
+}
+
+/** DELETE /api/admin/articles/[id] */
+export async function DELETE(_request: Request, { params }: { params: { id: string } }) {
+  const check = await verifierAdmin();
+  if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status });
+
+  const { error } = await check.supabase.from("articles").delete().eq("id", params.id);
+  if (error) {
+    return NextResponse.json(
+      { error: "Impossible de supprimer : cet article a déjà été commandé. Masque-le plutôt." },
+      { status: 409 }
+    );
+  }
+  return NextResponse.json({ ok: true });
+}

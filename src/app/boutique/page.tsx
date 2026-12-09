@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+export default async function BoutiquePage() {
+  const supabase = createClient();
+  const { data: articles } = await supabase
+    .from("articles")
+    .select("*")
+    .eq("actif", true)
+    .order("ordre", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-8 px-8 py-16">
+      <h1 className="font-display text-4xl uppercase">Boutique</h1>
+      {!articles?.length && (
+        <p className="text-ink-faint">
+          Aucun article pour l&apos;instant. En attendant, tu peux{" "}
+          <Link href="/devis" className="text-accent-teal hover:underline">
+            demander un tapis sur mesure
+          </Link>
+          .
+        </p>
+      )}
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {articles?.map((a) => (
+          <Link key={a.id} href={`/boutique/${a.slug}`} className="group flex flex-col gap-3 border border-base-600 bg-base-800 p-4">
+            {a.images[0] ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={a.images[0]} alt={a.nom} className="aspect-square w-full object-cover" />
+            ) : (
+              <div className="flex aspect-square w-full items-center justify-center bg-base-700 text-sm text-ink-faint">Photo à venir</div>
+            )}
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="font-semibold group-hover:text-accent-pink">{a.nom}</span>
+              <span className="font-display text-xl text-accent-gold">{a.prix} €</span>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}

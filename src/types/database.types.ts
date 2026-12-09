@@ -81,9 +81,25 @@ type DemandeDevisRow = {
   updated_at: string;
 }
 
+type ArticleRow = {
+  id: string;
+  nom: string;
+  slug: string;
+  description: string | null;
+  prix: number;
+  categorie: CategorieTapis | null;
+  images: string[];
+  actif: boolean;
+  ordre: number;
+  created_at: string;
+  updated_at: string;
+};
+
 type CommandeRow = {
   id: string;
-  demande_devis_id: string;
+  demande_devis_id: string | null;
+  article_id: string | null;
+  adresse_livraison: string | null;
   client_id: string;
   prix_final: number;
   statut: StatutCommande;
@@ -126,14 +142,22 @@ export interface Database {
       };
       commandes: {
         Row: CommandeRow;
-        Insert: Partial<CommandeRow> &
-          Pick<CommandeRow, "demande_devis_id" | "client_id" | "prix_final">;
+        Insert: Partial<CommandeRow> & Pick<CommandeRow, "client_id" | "prix_final">;
         Update: Partial<CommandeRow>;
+        Relationships: [];
+      };
+      articles: {
+        Row: ArticleRow;
+        Insert: Partial<ArticleRow> & Pick<ArticleRow, "nom" | "slug" | "prix">;
+        Update: Partial<ArticleRow>;
         Relationships: [];
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      accepter_devis: { Args: { p_demande: string }; Returns: string };
+      commander_article: { Args: { p_article: string; p_adresse: string }; Returns: string };
+    };
     Enums: {
       user_role: UserRole;
       categorie_tapis: CategorieTapis;

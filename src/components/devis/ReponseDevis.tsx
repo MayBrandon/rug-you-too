@@ -21,12 +21,6 @@ export function ReponseDevis({ demandeId }: { demandeId: string }) {
       return;
     }
 
-    const body = await res.json();
-    if (body.paymentLinkUrl) {
-      window.location.href = body.paymentLinkUrl;
-      return;
-    }
-
     setEnvoi(null);
     router.refresh();
   }
@@ -34,7 +28,7 @@ export function ReponseDevis({ demandeId }: { demandeId: string }) {
   return (
     <div className="flex gap-3">
       <Button variant="teal" onClick={() => repondre("accepte")} disabled={envoi !== null}>
-        {envoi === "accepte" ? "…" : "Accepter et payer"}
+        {envoi === "accepte" ? "…" : "Accepter le devis"}
       </Button>
       <Button variant="outline" onClick={() => repondre("refuse")} disabled={envoi !== null}>
         {envoi === "refuse" ? "…" : "Refuser"}

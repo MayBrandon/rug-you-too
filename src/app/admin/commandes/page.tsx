@@ -13,7 +13,7 @@ export default async function AdminCommandesPage() {
     .order("created_at", { ascending: false });
 
   const clientIds = [...new Set((commandes ?? []).map((c) => c.client_id))];
-  const demandeIds = [...new Set((commandes ?? []).map((c) => c.demande_devis_id))];
+  const demandeIds = [...new Set((commandes ?? []).map((c) => c.demande_devis_id).filter((id): id is string => id !== null))];
 
   let profiles: { id: string; nom_complet: string | null; telephone: string | null }[] = [];
   if (clientIds.length > 0) {
@@ -26,6 +26,14 @@ export default async function AdminCommandesPage() {
     const { data } = await supabase.from("demandes_devis").select("id, categorie").in("id", demandeIds);
     demandes = data ?? [];
   }
+
+  const articleIds = [...new Set((commandes ?? []).map((c) => c.article_id).filter((id): id is string => id !== null))];
+  let articles: { id: string; nom: string }[] = [];
+  if (articleIds.length > 0) {
+    const { data } = await supabase.from("articles").select("id, nom").in("id", articleIds);
+    articles = data ?? [];
+  }
+  const articleById = new Map(articles.map((a) => [a.id, a.nom]));
 
   const profilById = new Map(profiles.map((p) => [p.id, p]));
   const categorieByDemandeId = new Map(demandes.map((d) => [d.id, d.categorie]));
@@ -41,7 +49,9 @@ export default async function AdminCommandesPage() {
             commande={{
               id: commande.id,
               demandeDevisId: commande.demande_devis_id,
-              categorie: categorieByDemandeId.get(commande.demande_devis_id) ?? null,
+              articleNom: commande.article_id ? (articleById.get(commande.article_id) ?? "Article") : null,
+              adresse: commande.adresse_livraison,
+              categorie: commande.demande_devis_id ? (categorieByDemandeId.get(commande.demande_devis_id) ?? null) : null,
               clientNom: profilById.get(commande.client_id)?.nom_complet ?? null,
               clientTelephone: profilById.get(commande.client_id)?.telephone ?? null,
               prixFinal: commande.prix_final,
