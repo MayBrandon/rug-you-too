@@ -15,6 +15,7 @@ export interface CommandeRowData {
   categorie: CategorieTapis | null;
   clientNom: string | null;
   clientTelephone: string | null;
+  clientEmail: string | null;
   prixFinal: number;
   statut: StatutCommande;
   numeroSuivi: string | null;
@@ -84,6 +85,7 @@ export function CommandeRow({ commande }: { commande: CommandeRowData }) {
           <div className="text-xs text-ink-faint">
             {commande.clientNom ?? "Client sans nom"}
             {commande.clientTelephone ? ` — ${commande.clientTelephone}` : ""}
+            {commande.clientEmail ? ` — ${commande.clientEmail}` : ""}
             {" · "}
             {new Date(commande.createdAt).toLocaleDateString("fr-FR", {
               day: "2-digit",

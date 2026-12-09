@@ -1,22 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { usePanier } from "@/lib/panier";
-import { useUser } from "@/hooks/useUser";
-import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 
-const CHAMP = "border border-base-600 bg-base-800 p-3 text-base text-ink-light focus:border-accent-pink focus:outline-none";
-
 export function PanierContenu() {
-  const router = useRouter();
-  const { lignes, total, pret, changerQuantite, changerPersonnalisation, retirer, vider } = usePanier();
-  const { user, loading } = useUser();
-  const [adresse, setAdresse] = useState("");
-  const [envoi, setEnvoi] = useState(false);
-  const [erreur, setErreur] = useState<string | null>(null);
+  const { lignes, total, pret, changerQuantite, changerPersonnalisation, retirer } = usePanier();
 
   if (!pret) return <p className="text-ink-faint">Chargement…</p>;
 
@@ -31,23 +20,6 @@ export function PanierContenu() {
         </div>
       </div>
     );
-  }
-
-  async function commander() {
-    setErreur(null);
-    setEnvoi(true);
-    const supabase = createClient();
-    const { data, error } = await supabase.rpc("creer_commande_panier", {
-      p_items: lignes.map((l) => ({ article_id: l.articleId, quantite: l.quantite, personnalisation: l.personnalisation })),
-      p_adresse: adresse,
-    });
-    setEnvoi(false);
-    if (error || !data) {
-      setErreur(error?.message ?? "Impossible de créer la commande.");
-      return;
-    }
-    vider();
-    router.push(`/paiement/${data}`);
   }
 
   return (
@@ -102,32 +74,11 @@ export function PanierContenu() {
         <span className="font-display text-3xl text-accent-gold">{total} €</span>
       </div>
 
-      {!loading && !user ? (
-        <div className="flex flex-col gap-3 border border-base-600 bg-base-800 p-5">
-          <p className="text-ink-muted">Connecte-toi pour finaliser ta commande. Ton panier est conservé.</p>
-          <div className="flex flex-wrap gap-3">
-            <Button href="/auth/connexion?next=/panier" variant="teal">
-              Se connecter
-            </Button>
-            <Button href="/auth/inscription?next=/panier" variant="outline">
-              Créer un compte
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1 text-sm">
-            Adresse de livraison
-            <textarea value={adresse} onChange={(e) => setAdresse(e.target.value)} rows={3} className={CHAMP} placeholder="Nom, rue, code postal, ville" autoComplete="street-address" />
-          </label>
-          {erreur && <p className="text-sm text-accent-pink">{erreur}</p>}
-          <div>
-            <Button variant="pink" onClick={commander} disabled={envoi || !adresse.trim() || !user}>
-              {envoi ? "…" : "Passer au paiement"}
-            </Button>
-          </div>
-        </div>
-      )}
+      <div>
+        <Button href="/commande" variant="pink">
+          Passer commande
+        </Button>
+      </div>
     </div>
   );
 }

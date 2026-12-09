@@ -122,6 +122,10 @@ type CommandeRow = {
   demande_devis_id: string | null;
   article_id: string | null;
   adresse_livraison: string | null;
+  client_prenom: string | null;
+  client_nom: string | null;
+  client_telephone: string | null;
+  client_email: string | null;
   lignes: { article_id: string; nom: string; prix: number; quantite: number; personnalisation?: string | null }[];
   sumup_checkout_id: string | null;
   sumup_checkout_url: string | null;
@@ -193,7 +197,7 @@ export interface Database {
     Views: Record<string, never>;
     Functions: {
       accepter_devis: { Args: { p_demande: string }; Returns: string };
-      creer_commande_panier: { Args: { p_items: { article_id: string; quantite: number; personnalisation?: string }[]; p_adresse: string }; Returns: string };
+      creer_commande_panier: { Args: { p_items: { article_id: string; quantite: number; personnalisation?: string }[]; p_client: { prenom: string; nom: string; telephone: string; email: string; adresse: string } }; Returns: string };
       commander_article: { Args: { p_article: string; p_adresse: string }; Returns: string };
     };
     Enums: {
