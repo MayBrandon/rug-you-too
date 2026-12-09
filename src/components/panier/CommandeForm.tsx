@@ -13,6 +13,7 @@ export function CommandeForm({ emailInitial, telephoneInitial }: { emailInitial:
   const router = useRouter();
   const { lignes, total, pret, vider } = usePanier();
   const [v, setV] = useState({ prenom: "", nom: "", adresse: "", telephone: telephoneInitial, email: emailInitial });
+  const [cgv, setCgv] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -93,9 +94,20 @@ export function CommandeForm({ emailInitial, telephoneInitial }: { emailInitial:
         </div>
       </div>
 
+      <label className="flex items-start gap-3 text-sm">
+        <input type="checkbox" required checked={cgv} onChange={(e) => setCgv(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#2DE0C4]" />
+        <span>
+          J&apos;ai lu et j&apos;accepte les{" "}
+          <Link href="/cgv" target="_blank" className="text-accent-teal underline">
+            conditions générales de vente
+          </Link>
+          .
+        </span>
+      </label>
+
       {erreur && <p className="text-sm text-accent-pink">{erreur}</p>}
       <div className="flex flex-wrap items-center gap-4">
-        <Button variant="pink" type="submit" disabled={envoi}>
+        <Button variant="pink" type="submit" disabled={envoi || !cgv}>
           {envoi ? "…" : "Continuer vers le paiement"}
         </Button>
         <Link href="/panier" className="text-sm text-accent-teal hover:underline">

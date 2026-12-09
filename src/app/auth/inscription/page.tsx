@@ -23,6 +23,7 @@ function InscriptionForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
+  const [accepte, setAccepte] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [inscrit, setInscrit] = useState(false);
 
@@ -111,8 +112,16 @@ function InscriptionForm() {
           onChange={(e) => setPassword(e.target.value)}
           className="border border-base-600 bg-base-800 p-3 text-base focus:border-accent-pink focus:outline-none"
         />
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" required checked={accepte} onChange={(e) => setAccepte(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#2DE0C4]" />
+          <span>
+            J&apos;accepte les{" "}
+            <Link href="/cgu" target="_blank" className="text-accent-teal underline">CGU</Link> et la{" "}
+            <Link href="/confidentialite" target="_blank" className="text-accent-teal underline">politique de confidentialité</Link>.
+          </span>
+        </label>
         {erreur && <p className="text-sm text-accent-pink">{erreur}</p>}
-        <Button variant="pink" className="w-full justify-center" disabled={envoi}>
+        <Button variant="pink" className="w-full justify-center" disabled={envoi || !accepte}>
           {envoi ? "Création…" : "Créer mon compte"}
         </Button>
       </form>

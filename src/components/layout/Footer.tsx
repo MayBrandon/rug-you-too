@@ -31,8 +31,16 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-base-600 pt-6 text-sm">
-        © {new Date().getFullYear()} {SITE_NAME}
+      <div className="flex flex-col gap-3 border-t border-base-600 pt-6 text-sm md:flex-row md:items-center md:justify-between">
+        <span>
+          © {new Date().getFullYear()} {SITE_NAME}
+        </span>
+        <nav className="flex flex-wrap gap-x-5 gap-y-2">
+          <Link href="/cgv" className="hover:text-accent-pink">CGV</Link>
+          <Link href="/cgu" className="hover:text-accent-pink">CGU</Link>
+          <Link href="/mentions-legales" className="hover:text-accent-pink">Mentions légales</Link>
+          <Link href="/confidentialite" className="hover:text-accent-pink">Confidentialité</Link>
+        </nav>
       </div>
     </footer>
   );
