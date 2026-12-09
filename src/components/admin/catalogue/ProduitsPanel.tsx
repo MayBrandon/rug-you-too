@@ -155,7 +155,7 @@ function ProduitRow({
       <input
         value={nom}
         onChange={(e) => setNom(e.target.value)}
-        className="min-w-[160px] flex-1 border border-base-600 bg-base-950 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+        className="min-w-[160px] flex-1 border border-base-600 bg-base-950 p-2 text-base focus:border-accent-pink focus:outline-none"
       />
       <label className="flex items-center gap-1 text-xs text-ink-faint">
         Prix
@@ -165,7 +165,7 @@ function ProduitRow({
           step="0.01"
           value={prixBase}
           onChange={(e) => setPrixBase(e.target.value)}
-          className="w-24 border border-base-600 bg-base-950 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="w-24 border border-base-600 bg-base-950 p-2 text-base focus:border-accent-pink focus:outline-none"
         />
         €
       </label>
@@ -175,7 +175,7 @@ function ProduitRow({
           type="number"
           value={ordre}
           onChange={(e) => setOrdre(e.target.value)}
-          className="w-16 border border-base-600 bg-base-950 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="w-16 border border-base-600 bg-base-950 p-2 text-base focus:border-accent-pink focus:outline-none"
         />
       </label>
 
@@ -248,7 +248,7 @@ function NouveauProduitForm({ categorie, onCreated }: { categorie: CategorieTapi
           value={nom}
           onChange={(e) => setNom(e.target.value)}
           placeholder="Ex : Tapis Voiture — Édition GTA"
-          className="w-64 border border-base-600 bg-base-900 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="w-64 border border-base-600 bg-base-900 p-2 text-base focus:border-accent-pink focus:outline-none"
         />
       </label>
       <label className="flex flex-col gap-1 text-xs text-ink-faint">
@@ -260,7 +260,7 @@ function NouveauProduitForm({ categorie, onCreated }: { categorie: CategorieTapi
           step="0.01"
           value={prixBase}
           onChange={(e) => setPrixBase(e.target.value)}
-          className="w-28 border border-base-600 bg-base-900 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="w-28 border border-base-600 bg-base-900 p-2 text-base focus:border-accent-pink focus:outline-none"
         />
       </label>
       <Button variant="teal" disabled={envoi} className="px-4 py-2.5 text-xs">

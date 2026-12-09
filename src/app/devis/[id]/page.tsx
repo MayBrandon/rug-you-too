@@ -30,7 +30,7 @@ export default async function SuiviDevisPage({ params }: { params: { id: string 
       : [];
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-8 px-8 py-16">
+    <div className="mx-auto flex max-w-2xl flex-col gap-8 px-5 py-10 sm:px-8 sm:py-16">
       <div className="flex flex-col gap-2">
         <span className="text-sm font-bold uppercase tracking-[2px] text-accent-pink">
           Suivi de ta demande

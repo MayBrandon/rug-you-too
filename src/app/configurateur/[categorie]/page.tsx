@@ -25,7 +25,7 @@ export default async function ConfigurateurPage({ params }: { params: { categori
 
   if (!produit || !auMoinsUneOption) {
     return (
-      <div className="mx-auto max-w-xl px-8 py-20 text-center">
+      <div className="mx-auto max-w-xl px-5 py-12 sm:px-8 sm:py-20 text-center">
         <h1 className="font-display text-2xl">Catalogue en cours de préparation</h1>
         <p className="mt-3 text-ink-muted">
           Cette catégorie n&apos;a pas encore d&apos;options configurées. Reviens un peu plus tard.

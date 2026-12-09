@@ -155,14 +155,14 @@ function OptionRow({ option, onSaved }: { option: OptionRowClient; onSaved: () =
       <input
         value={label}
         onChange={(e) => setLabel(e.target.value)}
-        className="min-w-[140px] flex-1 border border-base-600 bg-base-950 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+        className="min-w-[140px] flex-1 border border-base-600 bg-base-950 p-2 text-base focus:border-accent-pink focus:outline-none"
       />
       {!estCouleur && (
         <input
           value={valeur}
           onChange={(e) => setValeur(e.target.value)}
           placeholder={option.type === "taille" ? "Dimensions ex: 90x90" : "Info libre (optionnel)"}
-          className="w-40 border border-base-600 bg-base-950 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="w-40 border border-base-600 bg-base-950 p-2 text-base focus:border-accent-pink focus:outline-none"
         />
       )}
       <label className="flex items-center gap-1 text-xs text-ink-faint">
@@ -172,7 +172,7 @@ function OptionRow({ option, onSaved }: { option: OptionRowClient; onSaved: () =
           step="0.01"
           value={supplement}
           onChange={(e) => setSupplement(e.target.value)}
-          className="w-20 border border-base-600 bg-base-950 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="w-20 border border-base-600 bg-base-950 p-2 text-base focus:border-accent-pink focus:outline-none"
         />
         €
       </label>
@@ -182,7 +182,7 @@ function OptionRow({ option, onSaved }: { option: OptionRowClient; onSaved: () =
           type="number"
           value={ordre}
           onChange={(e) => setOrdre(e.target.value)}
-          className="w-16 border border-base-600 bg-base-950 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="w-16 border border-base-600 bg-base-950 p-2 text-base focus:border-accent-pink focus:outline-none"
         />
       </label>
 
@@ -276,7 +276,7 @@ function NouvelleOptionForm({
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder={type === "taille" ? "Ex : 90 x 90 cm" : "Ex : Bleu klein"}
-          className="w-52 border border-base-600 bg-base-900 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="w-52 border border-base-600 bg-base-900 p-2 text-base focus:border-accent-pink focus:outline-none"
         />
       </label>
       {!estCouleur && (
@@ -286,7 +286,7 @@ function NouvelleOptionForm({
             value={valeur}
             onChange={(e) => setValeur(e.target.value)}
             placeholder={type === "taille" ? "Ex : 90x90" : "Optionnel"}
-            className="w-40 border border-base-600 bg-base-900 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+            className="w-40 border border-base-600 bg-base-900 p-2 text-base focus:border-accent-pink focus:outline-none"
           />
         </label>
       )}
@@ -297,7 +297,7 @@ function NouvelleOptionForm({
           step="0.01"
           value={supplement}
           onChange={(e) => setSupplement(e.target.value)}
-          className="w-24 border border-base-600 bg-base-900 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="w-24 border border-base-600 bg-base-900 p-2 text-base focus:border-accent-pink focus:outline-none"
         />
       </label>
       <Button variant="teal" disabled={envoi} className="px-4 py-2.5 text-xs">

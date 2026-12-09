@@ -13,7 +13,7 @@ export default async function BoutiquePage() {
     .order("created_at", { ascending: false });
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-8 px-8 py-16">
+    <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-10 sm:px-8 sm:py-16">
       <h1 className="font-display text-4xl uppercase">Boutique</h1>
       {!articles?.length && (
         <p className="text-ink-faint">

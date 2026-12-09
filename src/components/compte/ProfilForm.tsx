@@ -49,7 +49,7 @@ export function ProfilForm({ nomComplet, telephone }: ProfilFormProps) {
         <input
           value={nom}
           onChange={(e) => setNom(e.target.value)}
-          className="border border-base-600 bg-base-950 p-2.5 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="border border-base-600 bg-base-950 p-2.5 text-base focus:border-accent-pink focus:outline-none"
         />
       </label>
       <label className="flex min-w-[180px] flex-1 flex-col gap-1 text-sm">
@@ -57,7 +57,7 @@ export function ProfilForm({ nomComplet, telephone }: ProfilFormProps) {
         <input
           value={tel}
           onChange={(e) => setTel(e.target.value)}
-          className="border border-base-600 bg-base-950 p-2.5 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="border border-base-600 bg-base-950 p-2.5 text-base focus:border-accent-pink focus:outline-none"
         />
       </label>
       <Button variant="teal" disabled={envoi} className="justify-center">

@@ -9,5 +9,5 @@ export default async function CompteLayout({ children }: { children: React.React
 
   if (!user) redirect("/auth/connexion?next=/compte");
 
-  return <div className="mx-auto max-w-4xl px-8 py-12">{children}</div>;
+  return <div className="mx-auto max-w-4xl px-5 py-8 sm:px-8 sm:py-12">{children}</div>;
 }

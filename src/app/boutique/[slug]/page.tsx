@@ -17,7 +17,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
   if (!article) notFound();
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-8 py-16">
+    <div className="mx-auto flex max-w-5xl flex-col gap-8 px-5 py-10 sm:px-8 sm:py-16">
       <Link href="/boutique" className="text-sm text-accent-teal hover:underline">
         ← Boutique
       </Link>

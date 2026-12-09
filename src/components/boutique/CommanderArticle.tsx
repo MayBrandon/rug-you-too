@@ -42,7 +42,7 @@ export function CommanderArticle({ articleId, slug }: { articleId: string; slug:
           value={adresse}
           onChange={(e) => setAdresse(e.target.value)}
           rows={3}
-          className="border border-base-600 bg-base-950 p-2 text-[15px] text-ink-light focus:border-accent-pink focus:outline-none"
+          className="border border-base-600 bg-base-950 p-2 text-base text-ink-light focus:border-accent-pink focus:outline-none"
         />
       </label>
       {erreur && <p className="text-sm text-accent-pink">{erreur}</p>}

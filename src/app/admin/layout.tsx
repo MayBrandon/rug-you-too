@@ -33,9 +33,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (profile?.role !== "admin") redirect("/");
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-7xl gap-8 px-8 py-10">
-      <aside className="w-56 shrink-0">
-        <nav className="flex flex-col gap-1">
+    <div className="mx-auto flex min-h-screen max-w-7xl flex-col gap-6 px-4 py-6 md:flex-row md:gap-8 md:px-8 md:py-10">
+      <aside className="w-full shrink-0 md:w-56">
+        <nav className="flex flex-row flex-wrap gap-1 md:flex-col">
           {NAV_ADMIN.map((item) => (
             <Link
               key={item.href}
@@ -47,7 +47,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           ))}
         </nav>
       </aside>
-      <div className="flex-1">{children}</div>
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }

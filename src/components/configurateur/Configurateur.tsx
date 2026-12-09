@@ -107,7 +107,7 @@ export function Configurateur({ categorie, categorieLabel, prixBase, options }: 
   }
 
   return (
-    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-8 py-16 lg:grid-cols-[1fr_320px]">
+    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[1fr_320px]">
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-2">
           <span className="text-sm font-bold uppercase tracking-[2px] text-accent-pink">
@@ -163,7 +163,7 @@ export function Configurateur({ categorie, categorieLabel, prixBase, options }: 
               rows={6}
               required
               placeholder="Ex : logo de mon garage centré, fond noir, lettrage doré..."
-              className="border border-base-600 bg-base-800 p-4 text-[15px] text-ink-light placeholder:text-ink-faint focus:border-accent-pink focus:outline-none"
+              className="border border-base-600 bg-base-800 p-4 text-base text-ink-light placeholder:text-ink-faint focus:border-accent-pink focus:outline-none"
             />
           </div>
         )}

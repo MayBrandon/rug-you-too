@@ -3,8 +3,8 @@ import { CATEGORIES, SITE_NAME } from "@/lib/constants";
 
 export function Footer() {
   return (
-    <footer className="flex flex-col gap-12 border-t-[3px] border-accent-pink bg-base-800 px-16 py-16 text-ink-faint">
-      <div className="flex justify-between gap-12">
+    <footer className="flex flex-col gap-10 border-t-[3px] border-accent-pink bg-base-800 px-6 py-12 md:px-8 md:py-16 xl:px-16 text-ink-faint">
+      <div className="flex flex-col justify-between gap-10 md:flex-row">
         <div className="flex max-w-[320px] flex-col gap-4">
           <span className="font-display text-xl uppercase text-ink-light">{SITE_NAME}</span>
           <p className="text-[15px] leading-snug">
@@ -12,7 +12,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="flex gap-16">
+        <div className="flex flex-wrap gap-10 md:gap-16">
           <div className="flex flex-col gap-3 text-[15px]">
             <span className="text-sm font-bold uppercase tracking-wide text-ink-light">Catégories</span>
             {CATEGORIES.map((c) => (

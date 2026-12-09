@@ -72,7 +72,7 @@ function InscriptionForm() {
 
   if (inscrit) {
     return (
-      <div className="mx-auto max-w-md px-8 py-20 text-center">
+      <div className="mx-auto max-w-md px-5 py-12 sm:px-8 sm:py-20 text-center">
         <h1 className="font-display text-3xl">Vérifie ta boîte mail</h1>
         <p className="mt-4 text-ink-muted">
           On t&apos;a envoyé un lien de confirmation pour activer ton compte.
@@ -82,7 +82,7 @@ function InscriptionForm() {
   }
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-8 px-8 py-20">
+    <div className="mx-auto flex max-w-md flex-col gap-8 px-5 py-12 sm:px-8 sm:py-20">
       <h1 className="font-display text-3xl">Créer un compte</h1>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -92,7 +92,7 @@ function InscriptionForm() {
           placeholder="Nom complet"
           value={nomComplet}
           onChange={(e) => setNomComplet(e.target.value)}
-          className="border border-base-600 bg-base-800 p-3 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="border border-base-600 bg-base-800 p-3 text-base focus:border-accent-pink focus:outline-none"
         />
         <input
           type="email"
@@ -100,7 +100,7 @@ function InscriptionForm() {
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="border border-base-600 bg-base-800 p-3 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="border border-base-600 bg-base-800 p-3 text-base focus:border-accent-pink focus:outline-none"
         />
         <input
           type="password"
@@ -109,7 +109,7 @@ function InscriptionForm() {
           placeholder="Mot de passe (6 caractères min.)"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="border border-base-600 bg-base-800 p-3 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="border border-base-600 bg-base-800 p-3 text-base focus:border-accent-pink focus:outline-none"
         />
         {erreur && <p className="text-sm text-accent-pink">{erreur}</p>}
         <Button variant="pink" className="w-full justify-center" disabled={envoi}>

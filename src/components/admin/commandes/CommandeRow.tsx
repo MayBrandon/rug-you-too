@@ -101,7 +101,7 @@ export function CommandeRow({ commande }: { commande: CommandeRowData }) {
           <select
             value={statut}
             onChange={(e) => setStatut(e.target.value as StatutCommande)}
-            className="border border-base-600 bg-base-950 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+            className="border border-base-600 bg-base-950 p-2 text-base focus:border-accent-pink focus:outline-none"
           >
             {STATUTS.map((s) => (
               <option key={s} value={s}>
@@ -116,7 +116,7 @@ export function CommandeRow({ commande }: { commande: CommandeRowData }) {
             value={transporteur}
             onChange={(e) => setTransporteur(e.target.value)}
             placeholder="Ex : Colissimo"
-            className="w-40 border border-base-600 bg-base-950 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+            className="w-40 border border-base-600 bg-base-950 p-2 text-base focus:border-accent-pink focus:outline-none"
           />
         </label>
         <label className="flex flex-col gap-1 text-xs text-ink-faint">
@@ -124,7 +124,7 @@ export function CommandeRow({ commande }: { commande: CommandeRowData }) {
           <input
             value={numeroSuivi}
             onChange={(e) => setNumeroSuivi(e.target.value)}
-            className="w-48 border border-base-600 bg-base-950 p-2 text-[15px] focus:border-accent-pink focus:outline-none"
+            className="w-48 border border-base-600 bg-base-950 p-2 text-base focus:border-accent-pink focus:outline-none"
           />
         </label>
 

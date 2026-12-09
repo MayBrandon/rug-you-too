@@ -60,7 +60,7 @@ export function FixerDevisForm({ demandeId, prixSuggere }: FixerDevisFormProps) 
           required
           value={prix}
           onChange={(e) => setPrix(e.target.value)}
-          className="border border-base-600 bg-base-950 p-2.5 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="border border-base-600 bg-base-950 p-2.5 text-base focus:border-accent-pink focus:outline-none"
         />
       </label>
 
@@ -71,7 +71,7 @@ export function FixerDevisForm({ demandeId, prixSuggere }: FixerDevisFormProps) 
           min="1"
           value={delai}
           onChange={(e) => setDelai(e.target.value)}
-          className="border border-base-600 bg-base-950 p-2.5 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="border border-base-600 bg-base-950 p-2.5 text-base focus:border-accent-pink focus:outline-none"
         />
       </label>
 
@@ -81,7 +81,7 @@ export function FixerDevisForm({ demandeId, prixSuggere }: FixerDevisFormProps) 
           rows={3}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          className="border border-base-600 bg-base-950 p-2.5 text-[15px] focus:border-accent-pink focus:outline-none"
+          className="border border-base-600 bg-base-950 p-2.5 text-base focus:border-accent-pink focus:outline-none"
         />
       </label>
 

@@ -16,7 +16,7 @@ type Article = {
 };
 
 const CHAMP =
-  "border border-base-600 bg-base-950 p-2 text-[15px] focus:border-accent-pink focus:outline-none";
+  "border border-base-600 bg-base-950 p-2 text-base focus:border-accent-pink focus:outline-none";
 
 async function envoyerPhotos(fichiers: FileList): Promise<{ urls: string[]; erreur: string | null }> {
   const supabase = createClient();

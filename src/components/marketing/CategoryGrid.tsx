@@ -5,7 +5,7 @@ const BORDER_COLORS = ["border-accent-gold", "border-accent-pink", "border-accen
 
 export function CategoryGrid() {
   return (
-    <section className="flex flex-col gap-12 px-16 py-24">
+    <section className="flex flex-col gap-10 px-6 py-14 md:px-8 md:py-20 xl:px-16 xl:py-24">
       <div className="flex flex-col gap-3">
         <span className="text-sm font-bold uppercase tracking-[2px] text-accent-pink">Nos univers</span>
         <h2 className="font-display text-4xl">Quatre terrains de jeu</h2>

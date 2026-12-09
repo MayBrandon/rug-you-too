@@ -29,7 +29,7 @@ const ETAPES = [
 
 export default function CommentCaMarchePage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-10 px-8 py-20">
+    <div className="mx-auto flex max-w-3xl flex-col gap-10 px-5 py-12 sm:px-8 sm:py-20">
       <div className="flex flex-col gap-3 text-center">
         <span className="text-sm font-bold uppercase tracking-[2px] text-accent-pink">Le process</span>
         <h1 className="font-display text-4xl">Du configurateur à la livraison</h1>
