@@ -15,7 +15,7 @@ export function Header() {
     <header className="relative flex h-[72px] items-center justify-between border-b-[3px] border-accent-pink bg-base-800 px-5 md:h-[88px] md:px-8 xl:px-16">
       <Link href="/" className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt={SITE_NAME} className="h-[46px] w-auto md:h-[56px]" />
+        <img src="/logo.png" alt={SITE_NAME} className="h-[46px] w-auto max-w-none object-contain md:h-[56px]" />
       </Link>
 
       <nav className="hidden items-center gap-6 text-base font-semibold uppercase tracking-wide text-ink-muted xl:flex xl:gap-9">
