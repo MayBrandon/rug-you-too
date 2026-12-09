@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { compresserImage } from "@/lib/compresser-image";
 import type { CategorieTapis } from "@/types/database.types";
 
 type Article = {
@@ -21,8 +22,9 @@ const CHAMP =
 async function envoyerPhotos(fichiers: FileList): Promise<{ urls: string[]; erreur: string | null }> {
   const supabase = createClient();
   const urls: string[] = [];
-  for (const file of Array.from(fichiers)) {
-    if (file.size > 8 * 1024 * 1024) return { urls, erreur: `"${file.name}" dépasse 8 Mo.` };
+  for (const original of Array.from(fichiers)) {
+    if (original.size > 25 * 1024 * 1024) return { urls, erreur: `"${original.name}" dépasse 25 Mo.` };
+    const file = await compresserImage(original, 2000);
     const nom = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
     const chemin = `${Date.now()}-${nom}`;
     const { error } = await supabase.storage.from("articles").upload(chemin, file, { upsert: false });

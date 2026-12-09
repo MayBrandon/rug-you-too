@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useUser } from "@/hooks/useUser";
+import { compresserImage } from "@/lib/compresser-image";
 
 interface FichierUploade {
   chemin: string;
@@ -50,9 +51,14 @@ export function UploadDesign({ fichiers, onChange, requis = false }: UploadDesig
 
     const nouveaux: FichierUploade[] = [];
 
-    for (const file of Array.from(fileList)) {
+    for (const original of Array.from(fileList)) {
+      if (original.size > 25 * 1024 * 1024) {
+        setErreur(`"${original.name}" est trop lourd (25 Mo maximum).`);
+        continue;
+      }
+      const file = await compresserImage(original, 2400);
       if (file.size > TAILLE_MAX_MO * 1024 * 1024) {
-        setErreur(`"${file.name}" dépasse ${TAILLE_MAX_MO} Mo.`);
+        setErreur(`"${original.name}" dépasse ${TAILLE_MAX_MO} Mo même compressé.`);
         continue;
       }
 

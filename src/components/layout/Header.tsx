@@ -6,6 +6,7 @@ const LIENS = [
   ...CATEGORIES.map((c) => ({ href: `/${c.slug}`, label: c.label })),
   { href: "/boutique", label: "Boutique" },
   { href: "/comment-ca-marche", label: "Le process" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function Header() {

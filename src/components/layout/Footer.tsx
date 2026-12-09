@@ -25,6 +25,8 @@ export function Footer() {
             <span className="text-sm font-bold uppercase tracking-wide text-ink-light">Navigation</span>
             <Link href="/comment-ca-marche" className="hover:text-accent-pink">Le process</Link>
             <Link href="/devis" className="hover:text-accent-pink">Devis</Link>
+            <Link href="/boutique" className="hover:text-accent-pink">Boutique</Link>
+            <Link href="/contact" className="hover:text-accent-pink">Contact</Link>
           </div>
         </div>
       </div>

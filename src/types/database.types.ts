@@ -95,6 +95,17 @@ type ArticleRow = {
   updated_at: string;
 };
 
+type MessageContactRow = {
+  id: string;
+  nom: string;
+  email: string;
+  telephone: string | null;
+  sujet: string | null;
+  message: string;
+  traite: boolean;
+  created_at: string;
+};
+
 type CommandeRow = {
   id: string;
   demande_devis_id: string | null;
@@ -144,6 +155,12 @@ export interface Database {
         Row: CommandeRow;
         Insert: Partial<CommandeRow> & Pick<CommandeRow, "client_id" | "prix_final">;
         Update: Partial<CommandeRow>;
+        Relationships: [];
+      };
+      messages_contact: {
+        Row: MessageContactRow;
+        Insert: Partial<MessageContactRow> & Pick<MessageContactRow, "nom" | "email" | "message">;
+        Update: Partial<MessageContactRow>;
         Relationships: [];
       };
       articles: {
