@@ -2,18 +2,51 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { createClient } from "@/lib/supabase/client";
+import { compresserImage } from "@/lib/compresser-image";
 
 const CHAMP =
   "border border-base-600 bg-base-800 p-3 text-base text-ink-light focus:border-accent-pink focus:outline-none";
 
 export function ContactForm() {
   const [valeurs, setValeurs] = useState({ nom: "", email: "", telephone: "", sujet: "", message: "", site: "" });
+  const [fichiers, setFichiers] = useState<{ chemin: string; nom: string }[]>([]);
+  const [televersement, setTeleversement] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [envoye, setEnvoye] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
   function maj(champ: keyof typeof valeurs, valeur: string) {
     setValeurs((v) => ({ ...v, [champ]: valeur }));
+  }
+
+  async function ajouterImages(liste: FileList | null) {
+    if (!liste || liste.length === 0) return;
+    setErreur(null);
+    if (fichiers.length + liste.length > 5) {
+      setErreur("5 images maximum.");
+      return;
+    }
+    setTeleversement(true);
+    const supabase = createClient();
+    const nouveaux: { chemin: string; nom: string }[] = [];
+    for (const original of Array.from(liste)) {
+      if (!original.type.startsWith("image/")) {
+        setErreur(`"${original.name}" n'est pas une image.`);
+        continue;
+      }
+      const file = await compresserImage(original, 2400);
+      const nomPropre = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const chemin = `contact/${crypto.randomUUID()}/${nomPropre}`;
+      const { error } = await supabase.storage.from("contact-uploads").upload(chemin, file, { upsert: false });
+      if (error) {
+        setErreur(`Envoi de "${original.name}" impossible : ${error.message}`);
+        continue;
+      }
+      nouveaux.push({ chemin, nom: original.name });
+    }
+    setFichiers((f) => [...f, ...nouveaux]);
+    setTeleversement(false);
   }
 
   async function envoyer(e: React.FormEvent) {
@@ -24,7 +57,7 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(valeurs),
+        body: JSON.stringify({ ...valeurs, fichiers: fichiers.map((f) => f.chemin) }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
@@ -76,6 +109,33 @@ export function ContactForm() {
         Message
         <textarea required rows={6} value={valeurs.message} onChange={(e) => maj("message", e.target.value)} className={CHAMP} />
       </label>
+      <div className="flex flex-col gap-2 text-sm">
+        <span>Images (facultatif) : logo, photo, idée de motif</span>
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          disabled={televersement || fichiers.length >= 5}
+          onChange={(e) => {
+            ajouterImages(e.target.files);
+            e.target.value = "";
+          }}
+          className="text-base text-ink-muted file:mr-3 file:border file:border-base-600 file:bg-base-800 file:px-3 file:py-2 file:text-ink-light"
+        />
+        {televersement && <span className="text-ink-faint">Envoi des images…</span>}
+        {fichiers.length > 0 && (
+          <ul className="flex flex-col gap-1 text-ink-muted">
+            {fichiers.map((f) => (
+              <li key={f.chemin} className="flex items-center justify-between gap-3">
+                <span className="truncate">{f.nom}</span>
+                <button type="button" onClick={() => setFichiers((l) => l.filter((x) => x.chemin !== f.chemin))} className="text-xs uppercase text-accent-pink hover:underline">
+                  Retirer
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       <div className="hidden" aria-hidden="true">
         <label>
           Ne pas remplir
@@ -84,7 +144,7 @@ export function ContactForm() {
       </div>
       {erreur && <p className="text-sm text-accent-pink">{erreur}</p>}
       <div>
-        <Button variant="teal" type="submit" disabled={envoi}>
+        <Button variant="teal" type="submit" disabled={envoi || televersement}>
           {envoi ? "Envoi…" : "Envoyer"}
         </Button>
       </div>

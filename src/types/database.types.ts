@@ -103,6 +103,7 @@ type MessageContactRow = {
   sujet: string | null;
   message: string;
   traite: boolean;
+  fichiers: string[];
   created_at: string;
 };
 

@@ -12,6 +12,7 @@ export type MessageData = {
   message: string;
   traite: boolean;
   createdAt: string;
+  images: { chemin: string; url: string | null; urlTelechargement: string | null }[];
 };
 
 export function MessageLigne({ m }: { m: MessageData }) {
@@ -48,6 +49,25 @@ export function MessageLigne({ m }: { m: MessageData }) {
         {m.telephone && <a href={`tel:${m.telephone}`} className="hover:underline">{m.telephone}</a>}
       </div>
       <p className="whitespace-pre-line text-ink-muted">{m.message}</p>
+      {m.images.length > 0 && (
+        <div className="flex flex-wrap gap-3">
+          {m.images.map((img) =>
+            img.url ? (
+              <div key={img.chemin} className="flex flex-col gap-1">
+                <a href={img.url} target="_blank" rel="noreferrer">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.url} alt="Image jointe" className="h-28 w-28 object-cover" />
+                </a>
+                {img.urlTelechargement && (
+                  <a href={img.urlTelechargement} className="text-xs text-accent-teal hover:underline">
+                    Télécharger
+                  </a>
+                )}
+              </div>
+            ) : null
+          )}
+        </div>
+      )}
       <div>
         <button type="button" onClick={basculer} className="border border-base-600 px-3 py-2 text-xs uppercase hover:border-accent-pink">
           {m.traite ? "Remettre à traiter" : "Marquer comme traité"}

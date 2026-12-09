@@ -11,11 +11,26 @@ export default async function AdminMessagesPage() {
     .order("traite", { ascending: true })
     .order("created_at", { ascending: false });
 
+  const liste = await Promise.all(
+    (messages ?? []).map(async (m) => {
+      const images = await Promise.all(
+        (m.fichiers ?? []).map(async (chemin) => {
+          const [voir, telecharger] = await Promise.all([
+            supabase.storage.from("contact-uploads").createSignedUrl(chemin, 3600),
+            supabase.storage.from("contact-uploads").createSignedUrl(chemin, 3600, { download: true }),
+          ]);
+          return { chemin, url: voir.data?.signedUrl ?? null, urlTelechargement: telecharger.data?.signedUrl ?? null };
+        })
+      );
+      return { m, images };
+    })
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <h1 className="font-display text-3xl">Messages</h1>
       <div className="flex flex-col gap-3">
-        {(messages ?? []).map((m) => (
+        {liste.map(({ m, images }) => (
           <MessageLigne
             key={m.id}
             m={{
@@ -27,6 +42,7 @@ export default async function AdminMessagesPage() {
               message: m.message,
               traite: m.traite,
               createdAt: m.created_at,
+              images,
             }}
           />
         ))}

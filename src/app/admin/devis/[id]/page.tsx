@@ -55,8 +55,11 @@ export default async function AdminDevisDetailPage({ params }: { params: { id: s
   // la policy autorise un admin à lire les fichiers de n'importe quel client.
   const fichiersAvecUrl = await Promise.all(
     (demande.fichiers_urls ?? []).map(async (chemin) => {
-      const { data } = await supabase.storage.from("devis-uploads").createSignedUrl(chemin, 3600);
-      return { chemin, url: data?.signedUrl };
+      const [voir, telecharger] = await Promise.all([
+        supabase.storage.from("devis-uploads").createSignedUrl(chemin, 3600),
+        supabase.storage.from("devis-uploads").createSignedUrl(chemin, 3600, { download: true }),
+      ]);
+      return { chemin, url: voir.data?.signedUrl, urlTelechargement: telecharger.data?.signedUrl };
     })
   );
 
@@ -108,13 +111,21 @@ export default async function AdminDevisDetailPage({ params }: { params: { id: s
           {fichiersAvecUrl.length > 0 && (
             <div className="border border-base-600 bg-base-800 p-6">
               <h2 className="mb-4 font-display text-xl">Fichiers joints</h2>
-              <ul className="flex flex-col gap-2">
+              <ul className="flex flex-wrap gap-4">
                 {fichiersAvecUrl.map((f) => (
-                  <li key={f.chemin}>
+                  <li key={f.chemin} className="flex flex-col gap-1">
                     {f.url ? (
-                      <a href={f.url} target="_blank" rel="noreferrer" className="text-accent-teal hover:underline">
-                        {f.chemin.split("/").pop()}
-                      </a>
+                      <>
+                        <a href={f.url} target="_blank" rel="noreferrer">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={f.url} alt="Image du client" className="h-36 w-36 object-cover" />
+                        </a>
+                        {f.urlTelechargement && (
+                          <a href={f.urlTelechargement} className="text-xs text-accent-teal hover:underline">
+                            Télécharger
+                          </a>
+                        )}
+                      </>
                     ) : (
                       <span className="text-ink-faint">{f.chemin} (lien expiré)</span>
                     )}
