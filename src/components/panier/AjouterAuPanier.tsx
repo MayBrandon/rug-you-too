@@ -24,13 +24,13 @@ export function AjouterAuPanier({ articleId, slug, nom, prix, image, personnalis
     <div className="flex flex-col gap-4">
       {personnalisable && (
         <label className="flex flex-col gap-1 text-sm">
-          Ta personnalisation (texte, couleurs, idée…)
+          Ta personnalisation (couleurs…)
           <textarea
             value={perso}
             onChange={(e) => setPerso(e.target.value)}
             rows={3}
             maxLength={1000}
-            placeholder="Ex : prénom « Léo » en blanc sur fond bleu"
+            placeholder="Ex : couleurs souhaitées"
             className="border border-base-600 bg-base-800 p-3 text-base text-ink-light focus:border-accent-pink focus:outline-none"
           />
           <span className="text-xs text-ink-faint">
