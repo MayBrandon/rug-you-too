@@ -12,12 +12,13 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { description, ...reste } = parsed.data;
+  const { description, categories, ...reste } = parsed.data;
 
   const { data, error } = await check.supabase
     .from("articles")
     .update({
       ...reste,
+      ...(categories !== undefined ? { categories, categorie: categories[0] ?? null } : {}),
       ...(description !== undefined ? { description: description || null } : {}),
     })
     .eq("id", params.id)

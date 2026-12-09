@@ -88,6 +88,7 @@ type ArticleRow = {
   description: string | null;
   prix: number;
   categorie: CategorieTapis | null;
+  categories: CategorieTapis[];
   images: string[];
   actif: boolean;
   ordre: number;

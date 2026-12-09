@@ -21,12 +21,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { nom, description, prix, categorie, images } = parsed.data;
+  const { nom, description, prix, categories, images } = parsed.data;
   const slug = `${slugify(nom) || "article"}-${Date.now().toString(36)}`;
 
   const { data, error } = await check.supabase
     .from("articles")
-    .insert({ nom, slug, description: description || null, prix, categorie: categorie ?? null, images })
+    .insert({ nom, slug, description: description || null, prix, categorie: categories[0] ?? null, categories, images })
     .select()
     .single();
 
