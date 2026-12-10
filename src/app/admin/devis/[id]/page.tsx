@@ -73,14 +73,24 @@ export default async function AdminDevisDetailPage({ params }: { params: { id: s
             Demande — {STATUTS_DEVIS_LABELS[demande.statut]}
           </span>
           <h1 className="font-display text-3xl">Tapis {categorie}</h1>
-          <p className="text-sm text-ink-faint">
-            {nomClient}
-            {telClient ? ` — ${telClient}` : ""}
-            {emailClient ? ` — ${emailClient}` : ""}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-ink-muted">
+            <span>{nomClient}</span>
+            {telClient && (
+              <a href={`tel:${telClient.replace(/\s/g, "")}`} className="font-semibold text-accent-teal underline-offset-2 hover:underline">
+                {telClient}
+              </a>
+            )}
+            {emailClient && (
+              <a href={`mailto:${emailClient}`} className="font-semibold text-accent-teal underline-offset-2 hover:underline">
+                {emailClient}
+              </a>
+            )}
           </p>
-          <p className="text-xs text-ink-faint">
-            Lien à envoyer au client pour qu&apos;il voie et accepte son devis : <span className="select-all text-accent-teal">/devis/{demande.id}</span>
-            {" "}(ajoute le début de ton site : https://rug-you-too.netlify.app)
+          <p className="text-sm text-ink-muted">
+            Lien à envoyer au client pour qu&apos;il voie et accepte son devis :{" "}
+            <a href={`/devis/${demande.id}`} target="_blank" rel="noreferrer" className="select-all break-all font-semibold text-accent-teal hover:underline">
+              https://rug-you-too.netlify.app/devis/{demande.id}
+            </a>
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">

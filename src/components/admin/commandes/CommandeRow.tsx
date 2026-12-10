@@ -82,11 +82,19 @@ export function CommandeRow({ commande }: { commande: CommandeRowData }) {
               </Link>
             )}
           </div>
-          <div className="text-xs text-ink-faint">
-            {commande.clientNom ?? "Client sans nom"}
-            {commande.clientTelephone ? ` — ${commande.clientTelephone}` : ""}
-            {commande.clientEmail ? ` — ${commande.clientEmail}` : ""}
-            {" · "}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
+            <span>{commande.clientNom ?? "Client sans nom"}</span>
+            {commande.clientTelephone && (
+              <a href={`tel:${commande.clientTelephone.replace(/\s/g, "")}`} className="font-semibold text-accent-teal underline-offset-2 hover:underline">
+                {commande.clientTelephone}
+              </a>
+            )}
+            {commande.clientEmail && (
+              <a href={`mailto:${commande.clientEmail}`} className="font-semibold text-accent-teal underline-offset-2 hover:underline">
+                {commande.clientEmail}
+              </a>
+            )}
+            <span className="text-ink-faint">·</span>
             {new Date(commande.createdAt).toLocaleDateString("fr-FR", {
               day: "2-digit",
               month: "short",

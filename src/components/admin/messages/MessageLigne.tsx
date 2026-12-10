@@ -45,7 +45,7 @@ export function MessageLigne({ m }: { m: MessageData }) {
           {new Date(m.createdAt).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
         </span>
       </div>
-      <div className="flex flex-wrap gap-x-4 text-xs text-accent-teal">
+      <div className="flex flex-wrap gap-x-4 text-sm font-semibold text-accent-teal">
         <a href={`mailto:${m.email}`} className="hover:underline">{m.email}</a>
         {m.telephone && <a href={`tel:${m.telephone}`} className="hover:underline">{m.telephone}</a>}
       </div>
