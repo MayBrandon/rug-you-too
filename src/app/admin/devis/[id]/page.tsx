@@ -1,5 +1,6 @@
 import { BoutonSupprimer } from "@/components/admin/BoutonSupprimer";
 import { notFound } from "next/navigation";
+import { ENTREPRISE as E } from "@/lib/entreprise";
 import { createClient } from "@/lib/supabase/server";
 import { STATUTS_DEVIS_LABELS } from "@/lib/constants";
 import { getOptionsCatalogue, getProduitBase, calculerPrixTuftage } from "@/lib/catalogue";
@@ -81,7 +82,10 @@ export default async function AdminDevisDetailPage({ params }: { params: { id: s
               </a>
             )}
             {emailClient && (
-              <a href={`mailto:${emailClient}`} className="font-semibold text-accent-teal underline-offset-2 hover:underline">
+              <a
+                href={`mailto:${emailClient}?subject=${encodeURIComponent("Ton devis Rug You Too")}&body=${encodeURIComponent(
+                  `Bonjour ${nomClient},\n\nVoici ton devis pour ton tapis sur mesure. Tu peux le voir et l'accepter ici :\n${E.siteUrl}/devis/${demande.id}\n\nÀ bientôt,\nBrandon — Rug You Too`
+                )}`} className="font-semibold text-accent-teal underline-offset-2 hover:underline">
                 {emailClient}
               </a>
             )}

@@ -23,6 +23,26 @@ export interface CommandeRowData {
   createdAt: string;
 }
 
+/** Ouvre ta messagerie avec le mail de remerciement et le lien de la facture déjà écrits. */
+function lienMailFacture(c: CommandeRowData): string {
+  const prenom = (c.clientNom ?? "").split(" ")[0] || "";
+  const lien = `${window.location.origin}/facture/${c.id}`;
+  const sujet = "Ta commande Rug You Too — merci et voici ta facture";
+  const corps = `Bonjour${prenom ? ` ${prenom}` : ""},
+
+Un grand merci d'avoir commandé chez Rug You Too, ça me fait vraiment plaisir !
+
+Ton paiement est bien reçu. Tu peux consulter, imprimer ou enregistrer ta facture en PDF ici :
+${lien}
+
+Je te tiens informé de l'avancement de ta commande (fabrication, expédition). Si tu as la moindre question, réponds simplement à ce mail.
+
+Merci encore pour ta confiance,
+Brandon
+Rug You Too — Atelier Brillance`;
+  return `mailto:${c.clientEmail}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
+}
+
 const STATUTS: StatutCommande[] = [
   "en_attente_paiement",
   "payee",
@@ -74,14 +94,21 @@ export function CommandeRow({ commande }: { commande: CommandeRowData }) {
           <div className="font-semibold uppercase">
             {commande.articleNom ?? `Tapis ${commande.categorie ?? "—"}`}
             {["payee", "en_production", "expediee", "livree"].includes(statut) && (
-              <a
-                href={`/facture/${commande.id}`}
-                target="_blank"
-                rel="noreferrer"
-                className="ml-2 text-xs font-bold normal-case text-accent-gold hover:underline"
-              >
-                Facture
-              </a>
+              <>
+                <a
+                  href={`/facture/${commande.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ml-2 text-xs font-bold normal-case text-accent-gold hover:underline"
+                >
+                  Facture
+                </a>
+                {commande.clientEmail && (
+                  <a href={lienMailFacture(commande)} className="ml-2 text-xs font-bold normal-case text-accent-teal hover:underline">
+                    Envoyer la facture par mail
+                  </a>
+                )}
+              </>
             )}
             {commande.demandeDevisId && (
               <Link
@@ -100,7 +127,14 @@ export function CommandeRow({ commande }: { commande: CommandeRowData }) {
               </a>
             )}
             {commande.clientEmail && (
-              <a href={`mailto:${commande.clientEmail}`} className="font-semibold text-accent-teal underline-offset-2 hover:underline">
+              <a
+                href={
+                  ["payee", "en_production", "expediee", "livree"].includes(statut)
+                    ? `mailto:${commande.clientEmail}?subject=${encodeURIComponent("Ta facture Rug You Too")}&body=${encodeURIComponent(
+                        `Bonjour${commande.clientNom ? " " + commande.clientNom : ""},\n\nMerci pour ta commande ! Tu peux voir et télécharger ta facture ici :\n${typeof window !== "undefined" ? window.location.origin : ""}/facture/${commande.id}\n\nÀ bientôt,\nBrandon — Rug You Too`
+                      )}`
+                    : `mailto:${commande.clientEmail}`
+                } className="font-semibold text-accent-teal underline-offset-2 hover:underline">
                 {commande.clientEmail}
               </a>
             )}
