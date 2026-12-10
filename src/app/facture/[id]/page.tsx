@@ -69,9 +69,7 @@ export default async function FacturePage({ params }: { params: { id: string } }
       <div className="mx-auto mb-8 max-w-3xl bg-white p-8 text-[15px] leading-relaxed text-black shadow print:mb-0 print:max-w-none print:p-0 print:shadow-none sm:p-12">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
-            <p className="text-2xl font-bold">{E.exploitant}</p>
-            <p>{E.statut}</p>
-            <p>Rug You Too — {E.nomsCommerciaux.split(", ")[1]}</p>
+            <p className="text-2xl font-bold">Rug You Too</p>
             <p>{E.adresse}</p>
             <p>{E.email}</p>
             <p>SIRET : {E.siret}</p>
@@ -131,7 +129,7 @@ export default async function FacturePage({ params }: { params: { id: string } }
         </div>
 
         <p className="mt-10 border-t border-neutral-300 pt-4 text-sm text-neutral-600">
-          {E.tva}. Pas d&apos;escompte pour paiement anticipé.
+          Rug You Too — {E.exploitant}, {E.statut.toLowerCase()}. {E.tva}. Pas d&apos;escompte pour paiement anticipé.
         </p>
       </div>
     </div>
