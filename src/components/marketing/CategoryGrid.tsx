@@ -15,7 +15,7 @@ export function CategoryGrid() {
         {CATEGORIES.map((c, i) => (
           <Link
             key={c.slug}
-            href={`/${c.slug}`}
+            href={`/boutique?categorie=${c.slug}`}
             className={`flex flex-col gap-4 border-t-4 bg-base-800 p-5 ${BORDER_COLORS[i % BORDER_COLORS.length]}`}
           >
             <div className="flex h-[190px] items-center justify-center bg-base-700 text-sm font-semibold uppercase text-ink-faint">

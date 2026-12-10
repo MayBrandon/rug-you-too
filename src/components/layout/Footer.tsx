@@ -17,7 +17,7 @@ export function Footer() {
           <div className="flex flex-col gap-3 text-[15px]">
             <span className="text-sm font-bold uppercase tracking-wide text-ink-light">Catégories</span>
             {CATEGORIES.map((c) => (
-              <Link key={c.slug} href={`/${c.slug}`} className="hover:text-accent-pink">
+              <Link key={c.slug} href={`/boutique?categorie=${c.slug}`} className="hover:text-accent-pink">
                 {c.label}
               </Link>
             ))}

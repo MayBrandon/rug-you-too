@@ -37,6 +37,15 @@ export default async function ArticlePage({ params }: { params: { slug: string }
           <h1 className="font-display text-4xl uppercase">{article.nom}</h1>
           <span className="font-display text-3xl text-accent-gold">{article.prix} €</span>
           {article.description && <p className="whitespace-pre-line text-ink-muted">{article.description}</p>}
+          {(article.categories ?? []).length > 0 && (
+            <div className="flex flex-wrap gap-2 text-xs font-bold uppercase">
+              {(article.categories ?? []).map((c) => (
+                <span key={c} className="border border-accent-pink px-3 py-1 text-accent-pink">
+                  {c}
+                </span>
+              ))}
+            </div>
+          )}
           {article.personnalisable && (
             <span className="w-fit bg-accent-teal px-3 py-1 text-xs font-bold uppercase text-base-950">Personnalisable</span>
           )}

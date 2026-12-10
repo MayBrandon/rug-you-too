@@ -1,5 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects() {
+    return ["voiture", "sol", "mur", "bureau"].map((c) => ({
+      source: `/${c}`,
+      destination: `/boutique?categorie=${c}`,
+      permanent: true,
+    }));
+  },
   images: {
     remotePatterns: [
       {

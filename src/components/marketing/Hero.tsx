@@ -18,7 +18,7 @@ export function Hero() {
         </p>
         <div className="mt-2 flex flex-wrap gap-4">
           <Button href="/devis" variant="pink">Créer mon tapis</Button>
-          <Button href="/voiture" variant="outline">Voir le catalogue</Button>
+          <Button href="/boutique" variant="outline">Voir la boutique</Button>
         </div>
       </div>
 
