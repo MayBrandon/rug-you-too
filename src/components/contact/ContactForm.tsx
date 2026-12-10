@@ -8,7 +8,17 @@ import { compresserImage } from "@/lib/compresser-image";
 const CHAMP =
   "border border-base-600 bg-base-800 p-3 text-base text-ink-light focus:border-accent-pink focus:outline-none";
 
-export function ContactForm({ sujetInitial = "", messageInitial = "" }: { sujetInitial?: string; messageInitial?: string }) {
+export function ContactForm({
+  sujetInitial = "",
+  messageInitial = "",
+  articleSlug = "",
+  messageLabel = "Message",
+}: {
+  sujetInitial?: string;
+  messageInitial?: string;
+  articleSlug?: string;
+  messageLabel?: string;
+}) {
   const [valeurs, setValeurs] = useState({ nom: "", email: "", telephone: "", sujet: sujetInitial, message: messageInitial, site: "" });
   const [fichiers, setFichiers] = useState<{ chemin: string; nom: string }[]>([]);
   const [televersement, setTeleversement] = useState(false);
@@ -57,7 +67,7 @@ export function ContactForm({ sujetInitial = "", messageInitial = "" }: { sujetI
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...valeurs, fichiers: fichiers.map((f) => f.chemin) }),
+        body: JSON.stringify({ ...valeurs, articleSlug, fichiers: fichiers.map((f) => f.chemin) }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
@@ -100,13 +110,15 @@ export function ContactForm({ sujetInitial = "", messageInitial = "" }: { sujetI
           Téléphone (facultatif)
           <input type="tel" value={valeurs.telephone} onChange={(e) => maj("telephone", e.target.value)} className={CHAMP} autoComplete="tel" />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Sujet (facultatif)
-          <input value={valeurs.sujet} onChange={(e) => maj("sujet", e.target.value)} className={CHAMP} />
-        </label>
+        {!articleSlug && (
+          <label className="flex flex-col gap-1 text-sm">
+            Sujet (facultatif)
+            <input value={valeurs.sujet} onChange={(e) => maj("sujet", e.target.value)} className={CHAMP} />
+          </label>
+        )}
       </div>
       <label className="flex flex-col gap-1 text-sm">
-        Message
+        {messageLabel}
         <textarea required rows={6} value={valeurs.message} onChange={(e) => maj("message", e.target.value)} className={CHAMP} />
       </label>
       <div className="flex flex-col gap-2 text-sm">

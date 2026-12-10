@@ -11,10 +11,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { nom, email, telephone, sujet, message, fichiers } = parsed.data;
+  const { nom, email, telephone, sujet, message, fichiers, articleSlug } = parsed.data;
   const supabase = createClient();
 
-  const base = { nom, email, telephone: telephone || null, sujet: sujet || null, message };
+  // Formulaire d'un article : on joint automatiquement l'article concerné (nom + lien).
+  let sujetFinal = sujet;
+  let messageFinal = message;
+  if (articleSlug) {
+    const { data: article } = await supabase.from("articles").select("nom, prix").eq("slug", articleSlug).maybeSingle();
+    if (article) {
+      const origine = request.headers.get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "";
+      sujetFinal = `Article : ${article.nom}`;
+      messageFinal = `Article concerné : ${article.nom} (${article.prix} €)\n${origine}/boutique/${articleSlug}\n\n${message}`;
+    }
+  }
+
+  const base = { nom, email, telephone: telephone || null, sujet: sujetFinal || null, message: messageFinal };
   let { error } = await supabase.from("messages_contact").insert({ ...base, fichiers });
 
   // Si la colonne des images n'existe pas encore en base, on enregistre quand

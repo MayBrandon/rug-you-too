@@ -47,7 +47,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
                 {article.note_rupture || "Cet article n'est plus disponible pour le moment. Laisse-moi un message : je peux te le refaire ou te prévenir quand il revient."}
               </p>
               <ContactForm
-                sujetInitial={`Article : ${article.nom}`}
+                articleSlug={article.slug}
                 messageInitial={`Bonjour, l'article « ${article.nom} » n'est plus en stock. Pouvez-vous me le refaire ou me prévenir de son retour ?`}
               />
             </div>
@@ -63,6 +63,15 @@ export default async function ArticlePage({ params }: { params: { slug: string }
                 personnalisable={article.personnalisable}
                 stock={article.stock}
               />
+              <details className="border border-base-600 bg-base-800 p-5">
+                <summary className="cursor-pointer font-display text-lg uppercase text-accent-teal">
+                  {article.personnalisable ? "Une demande spéciale sur cet article ?" : "Une question sur cet article ?"}
+                </summary>
+                <p className="mb-4 mt-3 text-sm text-ink-muted">
+                  L&apos;article est automatiquement joint à ton message, pas besoin de capture ni de lien. Tu peux ajouter des photos.
+                </p>
+                <ContactForm articleSlug={article.slug} messageLabel="Ta demande" />
+              </details>
             </>
           )}
         </div>
