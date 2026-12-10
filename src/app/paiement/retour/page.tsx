@@ -13,15 +13,12 @@ export const dynamic = "force-dynamic";
  */
 export default async function RetourPaiementPage({ searchParams }: { searchParams: { commande?: string } }) {
   const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
   const id = searchParams.commande;
-  if (!user) redirect(`/auth/connexion?next=/paiement/retour?commande=${id ?? ""}`);
-  if (!id) redirect("/compte/commandes");
+  if (!id) redirect("/boutique");
 
-  const { data: commande } = await supabase.from("commandes").select("*").eq("id", id).eq("client_id", user.id).single();
-  if (!commande) redirect("/compte/commandes");
+  const { data: brut } = await supabase.rpc("lire_commande", { p_id: id });
+  const commande = brut as { id: string; prix_final: number; statut: string; sumup_checkout_id: string | null } | null;
+  if (!commande) redirect("/boutique");
 
   let paye = commande.statut !== "en_attente_paiement" && commande.statut !== "annulee";
 
@@ -41,8 +38,8 @@ export default async function RetourPaiementPage({ searchParams }: { searchParam
           <h1 className="font-display text-4xl">Merci !</h1>
           <p className="text-ink-muted">Ton paiement est bien reçu. Ta commande passe en préparation, je te tiens informé de la suite.</p>
           <div>
-            <Button href="/compte/commandes" variant="teal">
-              Voir mes commandes
+            <Button href="/boutique" variant="teal">
+              Retour à la boutique
             </Button>
           </div>
         </>

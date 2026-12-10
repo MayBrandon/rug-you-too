@@ -66,8 +66,12 @@ type OptionConfigurationRow = {
 }
 
 type DemandeDevisRow = {
+  client_prenom: string | null;
+  client_nom: string | null;
+  client_email: string | null;
+  client_telephone: string | null;
   id: string;
-  client_id: string;
+  client_id: string | null;
   categorie: CategorieTapis;
   produit_id: string | null;
   configuration: Record<string, string | string[]>;
@@ -129,7 +133,7 @@ type CommandeRow = {
   lignes: { article_id: string; nom: string; prix: number; quantite: number; personnalisation?: string | null }[];
   sumup_checkout_id: string | null;
   sumup_checkout_url: string | null;
-  client_id: string;
+  client_id: string | null;
   prix_final: number;
   statut: StatutCommande;
   stripe_payment_link_id: string | null;
@@ -165,13 +169,13 @@ export interface Database {
       };
       demandes_devis: {
         Row: DemandeDevisRow;
-        Insert: Partial<DemandeDevisRow> & Pick<DemandeDevisRow, "client_id" | "categorie">;
+        Insert: Partial<DemandeDevisRow> & Pick<DemandeDevisRow, "categorie">;
         Update: Partial<DemandeDevisRow>;
         Relationships: [];
       };
       commandes: {
         Row: CommandeRow;
-        Insert: Partial<CommandeRow> & Pick<CommandeRow, "client_id" | "prix_final">;
+        Insert: Partial<CommandeRow> & Pick<CommandeRow, "prix_final">;
         Update: Partial<CommandeRow>;
         Relationships: [];
       };
@@ -196,6 +200,10 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      creer_demande_devis: { Args: { p_data: Record<string, unknown> }; Returns: string };
+      lire_devis: { Args: { p_id: string }; Returns: unknown };
+      lire_commande: { Args: { p_id: string }; Returns: unknown };
+      refuser_devis: { Args: { p_demande: string }; Returns: undefined };
       accepter_devis: { Args: { p_demande: string }; Returns: string };
       creer_commande_panier: { Args: { p_items: { article_id: string; quantite: number; personnalisation?: string }[]; p_client: { prenom: string; nom: string; telephone: string; email: string; adresse: string } }; Returns: string };
       commander_article: { Args: { p_article: string; p_adresse: string }; Returns: string };

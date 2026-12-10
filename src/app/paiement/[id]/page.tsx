@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PayerButton } from "@/components/panier/PayerButton";
 
@@ -8,12 +8,14 @@ export const metadata = { title: "Paiement — Rug You Too" };
 
 export default async function PaiementPage({ params }: { params: { id: string } }) {
   const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect(`/auth/connexion?next=/paiement/${params.id}`);
-
-  const { data: commande } = await supabase.from("commandes").select("*").eq("id", params.id).eq("client_id", user.id).single();
+  const { data: brut } = await supabase.rpc("lire_commande", { p_id: params.id });
+  const commande = brut as {
+    id: string;
+    prix_final: number;
+    statut: string;
+    lignes: { article_id: string; nom: string; prix: number; quantite: number; personnalisation?: string | null }[] | null;
+    adresse_livraison: string | null;
+  } | null;
   if (!commande) notFound();
 
   const lignes = commande.lignes ?? [];
@@ -51,8 +53,8 @@ export default async function PaiementPage({ params }: { params: { id: string } 
         <p className="text-accent-teal">Cette commande est réglée. Merci !</p>
       )}
 
-      <Link href="/compte/commandes" className="text-sm text-accent-teal hover:underline">
-        Voir mes commandes
+      <Link href="/boutique" className="text-sm text-accent-teal hover:underline">
+        Retour à la boutique
       </Link>
     </div>
   );

@@ -29,11 +29,12 @@ export default async function AdminDevisDetailPage({ params }: { params: { id: s
 
   if (!demande) notFound();
 
-  const { data: client } = await supabase
-    .from("profiles")
-    .select("nom_complet, telephone")
-    .eq("id", demande.client_id)
-    .single();
+  const { data: profil } = demande.client_id
+    ? await supabase.from("profiles").select("nom_complet, telephone").eq("id", demande.client_id).single()
+    : { data: null };
+  const nomClient = [demande.client_prenom, demande.client_nom].filter(Boolean).join(" ") || profil?.nom_complet || "Client sans nom";
+  const telClient = demande.client_telephone ?? profil?.telephone ?? null;
+  const emailClient = demande.client_email ?? null;
 
   const categorie = demande.categorie as CategorieTapis;
   const configuration = (demande.configuration ?? {}) as Record<string, string | string[]>;
@@ -73,8 +74,13 @@ export default async function AdminDevisDetailPage({ params }: { params: { id: s
           </span>
           <h1 className="font-display text-3xl">Tapis {categorie}</h1>
           <p className="text-sm text-ink-faint">
-            {client?.nom_complet ?? "Client sans nom"}
-            {client?.telephone ? ` — ${client.telephone}` : ""}
+            {nomClient}
+            {telClient ? ` — ${telClient}` : ""}
+            {emailClient ? ` — ${emailClient}` : ""}
+          </p>
+          <p className="text-xs text-ink-faint">
+            Lien à envoyer au client pour qu&apos;il voie et accepte son devis : <span className="select-all text-accent-teal">/devis/{demande.id}</span>
+            {" "}(ajoute le début de ton site : https://rug-you-too.netlify.app)
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">

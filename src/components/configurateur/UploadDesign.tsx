@@ -2,7 +2,6 @@
 
 import { useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { useUser } from "@/hooks/useUser";
 import { compresserImage } from "@/lib/compresser-image";
 
 interface FichierUploade {
@@ -21,13 +20,10 @@ const TAILLE_MAX_MO = 8;
 
 /**
  * Upload optionnel d'un logo/motif/photo pour la personnalisation sur-mesure.
- * Les fichiers vont dans le bucket privé "devis-uploads", sous
- * {user.id}/temp/{fichier} tant que la demande n'existe pas encore — la
- * policy RLS du bucket autorise un client à écrire dans son propre dossier
- * (voir supabase/migrations/0005_storage.sql).
+ * Pas de compte nécessaire : les fichiers vont dans le bucket privé
+ * "devis-uploads", dossier invites/ (voir supabase/migrations/0015).
  */
 export function UploadDesign({ fichiers, onChange, requis = false }: UploadDesignProps) {
-  const { user } = useUser();
   const inputRef = useRef<HTMLInputElement>(null);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -35,11 +31,6 @@ export function UploadDesign({ fichiers, onChange, requis = false }: UploadDesig
   async function handleFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;
     setErreur(null);
-
-    if (!user) {
-      setErreur("Connecte-toi pour envoyer un fichier.");
-      return;
-    }
 
     if (fichiers.length + fileList.length > MAX_FICHIERS) {
       setErreur(`${MAX_FICHIERS} fichiers maximum.`);
@@ -62,7 +53,7 @@ export function UploadDesign({ fichiers, onChange, requis = false }: UploadDesig
         continue;
       }
 
-      const chemin = `${user.id}/temp/${Date.now()}-${file.name}`;
+      const chemin = `invites/${crypto.randomUUID()}/${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
       const { error } = await supabase.storage.from("devis-uploads").upload(chemin, file, {
         cacheControl: "3600",
         upsert: false,
@@ -99,19 +90,12 @@ export function UploadDesign({ fichiers, onChange, requis = false }: UploadDesig
         {MAX_FICHIERS} fichiers max, {TAILLE_MAX_MO} Mo chacun.
       </p>
 
-      {!user && (
-        <p className="border border-accent-gold/50 bg-base-800 p-3 text-sm text-accent-gold">
-          Connecte-toi pour pouvoir joindre un fichier — tu peux aussi continuer sans et l'envoyer
-          plus tard.
-        </p>
-      )}
-
       <input
         ref={inputRef}
         type="file"
         multiple
         accept="image/*,.pdf"
-        disabled={!user || envoi}
+        disabled={envoi}
         onChange={(e) => handleFiles(e.target.files)}
         className="text-sm text-ink-muted file:mr-4 file:-skew-x-[8deg] file:border-0 file:bg-accent-teal file:px-5 file:py-2.5 file:text-sm file:font-bold file:uppercase file:text-base-950"
       />

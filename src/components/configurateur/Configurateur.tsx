@@ -9,7 +9,6 @@ import { StepCouleurs } from "./StepCouleurs";
 import { UploadDesign } from "./UploadDesign";
 import { PriceSummary } from "./PriceSummary";
 import { Button } from "@/components/ui/Button";
-import { useUser } from "@/hooks/useUser";
 
 interface ConfigurateurProps {
   categorie: CategorieTapis;
@@ -30,12 +29,12 @@ const ORDRE_ETAPES: Etape[] = ["taille", "forme", "description", "image", "coule
 
 export function Configurateur({ categorie, categorieLabel, prixBase, options }: ConfigurateurProps) {
   const router = useRouter();
-  const { user } = useUser();
 
   const [etapeIndex, setEtapeIndex] = useState(0);
   const [selection, setSelection] = useState<Selection>({});
   const [fichiers, setFichiers] = useState<{ chemin: string; nom: string }[]>([]);
   const [message, setMessage] = useState("");
+  const [client, setClient] = useState({ prenom: "", nom: "", email: "", telephone: "" });
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -65,8 +64,8 @@ export function Configurateur({ categorie, categorieLabel, prixBase, options }: 
   }
 
   async function envoyerDemande() {
-    if (!user) {
-      router.push(`/auth/connexion?next=/configurateur/${categorie}`);
+    if (!client.prenom.trim() || !client.nom.trim() || !client.email.trim() || !client.telephone.trim()) {
+      setErreur("Merci de remplir tes coordonnées pour que je puisse te répondre.");
       return;
     }
 
@@ -86,6 +85,7 @@ export function Configurateur({ categorie, categorieLabel, prixBase, options }: 
           },
           fichiersUrls: fichiers.map((f) => f.chemin),
           messageClient: message,
+          client,
         }),
       });
 
@@ -170,6 +170,35 @@ export function Configurateur({ categorie, categorieLabel, prixBase, options }: 
 
         {etapeActuelle === "image" && (
           <UploadDesign fichiers={fichiers} onChange={setFichiers} requis />
+        )}
+
+        {etapeActuelle === "recap" && (
+          <div className="flex flex-col gap-4">
+            <h2 className="font-display text-2xl">Tes coordonnées</h2>
+            <p className="text-[15px] text-ink-muted">Pas besoin de compte : c&apos;est juste pour t&apos;envoyer ton devis.</p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {(
+                [
+                  ["prenom", "Prénom", "text", "given-name"],
+                  ["nom", "Nom", "text", "family-name"],
+                  ["telephone", "Téléphone", "tel", "tel"],
+                  ["email", "Email", "email", "email"],
+                ] as const
+              ).map(([champ, label, type, auto]) => (
+                <label key={champ} className="flex flex-col gap-1 text-sm">
+                  {label}
+                  <input
+                    required
+                    type={type}
+                    autoComplete={auto}
+                    value={client[champ]}
+                    onChange={(e) => setClient((c) => ({ ...c, [champ]: e.target.value }))}
+                    className="border border-base-600 bg-base-800 p-3 text-base text-ink-light focus:border-accent-pink focus:outline-none"
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
         )}
 
         {etapeActuelle === "recap" && erreur && <p className="text-sm text-accent-pink">{erreur}</p>}

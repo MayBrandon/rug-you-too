@@ -4,49 +4,37 @@ import { demandeDevisSchema } from "@/lib/validations/devis";
 
 /**
  * POST /api/devis
- * Crée une demande de devis pour l'utilisateur connecté.
- * Le prix et le statut ne sont jamais fournis par le client : ils restent
- * à 'nouvelle' et null jusqu'à ce qu'un admin les fixe (voir /admin/devis/[id]).
+ * Crée une demande de devis, sans compte client : les coordonnées sont
+ * saisies dans le configurateur. Le prix et le statut ne viennent jamais du
+ * client : ils restent à 'nouvelle' et null jusqu'à ce qu'un admin les fixe.
  */
 export async function POST(request: Request) {
-  const supabase = createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
-  }
-
-  const body = await request.json();
-  const parsed = demandeDevisSchema.safeParse(body);
+  const parsed = demandeDevisSchema.safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
+    if (parsed.error.issues.some((i) => i.path[0] === "site")) return NextResponse.json({ demande: { id: "ok" } });
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { categorie, produitId, configuration, fichiersUrls, messageClient } = parsed.data;
+  const { categorie, configuration, fichiersUrls, messageClient, client } = parsed.data;
+  const supabase = createClient();
 
-  const { data, error } = await supabase
-    .from("demandes_devis")
-    .insert({
-      client_id: user.id,
+  const { data, error } = await supabase.rpc("creer_demande_devis", {
+    p_data: {
       categorie,
-      produit_id: produitId ?? null,
       configuration,
-      fichiers_urls: fichiersUrls,
-      message_client: messageClient ?? null,
-    })
-    .select()
-    .single();
+      fichiers: fichiersUrls,
+      message: messageClient,
+      prenom: client.prenom,
+      nom: client.nom,
+      email: client.email,
+      telephone: client.telephone,
+    },
+  });
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error || !data) {
+    return NextResponse.json({ error: error?.message ?? "Ta demande n'a pas pu être enregistrée." }, { status: 500 });
   }
 
-  // TODO: notifier Brandon (email ou push — voir /areas/app-routines.md pour
-  // le système de notifications déjà en place sur les autres projets).
-
-  return NextResponse.json({ demande: data }, { status: 201 });
+  return NextResponse.json({ demande: { id: data } }, { status: 201 });
 }

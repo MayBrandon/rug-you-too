@@ -4,19 +4,13 @@ import { reponseDevisSchema } from "@/lib/validations/devis";
 
 /**
  * POST /api/devis/reponse
- * Le client accepte ou refuse le devis reçu. L'acceptation passe par la
- * fonction SQL accepter_devis (voir supabase/migrations/0006) qui vérifie que
- * la demande appartient bien au client puis crée la commande.
+ * Le client (sans compte, avec son lien secret) accepte ou refuse son devis.
+ * L'acceptation crée la commande via la fonction SQL accepter_devis.
  */
 export async function POST(request: Request) {
   const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
 
-  if (!user) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
-
-  const parsed = reponseDevisSchema.safeParse(await request.json());
+  const parsed = reponseDevisSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
@@ -29,13 +23,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, commandeId });
   }
 
-  const { error } = await supabase
-    .from("demandes_devis")
-    .update({ statut: "refuse" })
-    .eq("id", demandeId)
-    .eq("client_id", user.id)
-    .eq("statut", "devis_envoye");
-
+  const { error } = await supabase.rpc("refuser_devis", { p_demande: demandeId });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

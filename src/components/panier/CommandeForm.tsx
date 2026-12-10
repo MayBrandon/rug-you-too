@@ -9,10 +9,10 @@ import { Button } from "@/components/ui/Button";
 
 const CHAMP = "border border-base-600 bg-base-800 p-3 text-base text-ink-light focus:border-accent-pink focus:outline-none";
 
-export function CommandeForm({ emailInitial, telephoneInitial }: { emailInitial: string; telephoneInitial: string }) {
+export function CommandeForm() {
   const router = useRouter();
   const { lignes, total, pret, vider } = usePanier();
-  const [v, setV] = useState({ prenom: "", nom: "", adresse: "", telephone: telephoneInitial, email: emailInitial });
+  const [v, setV] = useState({ prenom: "", nom: "", adresse: "", telephone: "", email: "" });
   const [cgv, setCgv] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);

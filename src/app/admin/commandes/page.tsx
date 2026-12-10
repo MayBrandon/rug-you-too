@@ -12,7 +12,7 @@ export default async function AdminCommandesPage() {
     .select("*")
     .order("created_at", { ascending: false });
 
-  const clientIds = [...new Set((commandes ?? []).map((c) => c.client_id))];
+  const clientIds = [...new Set((commandes ?? []).map((c) => c.client_id).filter((id): id is string => id !== null))];
   const demandeIds = [...new Set((commandes ?? []).map((c) => c.demande_devis_id).filter((id): id is string => id !== null))];
 
   let profiles: { id: string; nom_complet: string | null; telephone: string | null }[] = [];
@@ -52,8 +52,8 @@ export default async function AdminCommandesPage() {
               articleNom: (commande.lignes ?? []).length > 0 ? commande.lignes.map((l) => `${l.quantite} × ${l.nom}${l.personnalisation ? ` (perso : ${l.personnalisation})` : ""}`).join(", ") : commande.article_id ? (articleById.get(commande.article_id) ?? "Article") : null,
               adresse: commande.adresse_livraison,
               categorie: commande.demande_devis_id ? (categorieByDemandeId.get(commande.demande_devis_id) ?? null) : null,
-              clientNom: [commande.client_prenom, commande.client_nom].filter(Boolean).join(" ") || (profilById.get(commande.client_id)?.nom_complet ?? null),
-              clientTelephone: commande.client_telephone ?? profilById.get(commande.client_id)?.telephone ?? null,
+              clientNom: [commande.client_prenom, commande.client_nom].filter(Boolean).join(" ") || ((commande.client_id ? profilById.get(commande.client_id) : undefined)?.nom_complet ?? null),
+              clientTelephone: commande.client_telephone ?? (commande.client_id ? profilById.get(commande.client_id) : undefined)?.telephone ?? null,
               clientEmail: commande.client_email,
               prixFinal: commande.prix_final,
               statut: commande.statut,

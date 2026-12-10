@@ -1,27 +1,26 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { STATUTS_DEVIS_LABELS } from "@/lib/constants";
-import type { CategorieTapis } from "@/types/database.types";
+import type { CategorieTapis, StatutDevis } from "@/types/database.types";
 import { ReponseDevis } from "@/components/devis/ReponseDevis";
 
 export default async function SuiviDevisPage({ params }: { params: { id: string } }) {
   const supabase = createClient();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) redirect(`/auth/connexion?next=/devis/${params.id}`);
-
-  const { data: demande } = await supabase
-    .from("demandes_devis")
-    .select("*")
-    .eq("id", params.id)
-    .single();
+  const { data: brut } = await supabase.rpc("lire_devis", { p_id: params.id });
+  const demande = brut as {
+    id: string;
+    categorie: CategorieTapis;
+    configuration: Record<string, string | string[]> | null;
+    message_client: string | null;
+    statut: StatutDevis;
+    prix_propose: number | null;
+    delai_estime_jours: number | null;
+  } | null;
 
   if (!demande) notFound();
 
-  const categorie = demande.categorie as CategorieTapis;
+  const categorie = demande.categorie;
   const configuration = (demande.configuration ?? {}) as Record<string, string | string[]>;
   const couleursChoisies = Array.isArray(configuration.couleur)
     ? configuration.couleur
@@ -78,8 +77,8 @@ export default async function SuiviDevisPage({ params }: { params: { id: string 
 
       {demande.statut === "nouvelle" || demande.statut === "en_etude" ? (
         <p className="text-sm text-ink-faint">
-          Ta demande est bien reçue — Brandon te propose un prix sous peu, tu recevras une
-          notification dès que le devis est prêt.
+          Ta demande est bien reçue — je te propose un prix sous peu et je te contacte par email ou téléphone.
+          Garde cette page (ajoute-la à tes favoris) : tu y retrouveras ton devis, à accepter en un clic.
         </p>
       ) : null}
     </div>

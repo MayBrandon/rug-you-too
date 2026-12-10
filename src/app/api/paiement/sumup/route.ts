@@ -8,15 +8,11 @@ const schema = z.object({ commandeId: z.string().uuid() });
 
 /**
  * POST /api/paiement/sumup
- * Crée le paiement SumUp d'une commande du client connecté (montant relu en
+ * Crée le paiement SumUp d'une commande du client (lien secret de la commande) (montant relu en
  * base) et renvoie l'adresse de la page de paiement SumUp.
  */
 export async function POST(request: Request) {
   const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Non authentifié" }, { status: 401 });
 
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Commande invalide" }, { status: 400 });
@@ -28,12 +24,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data: commande } = await supabase
-    .from("commandes")
-    .select("id, prix_final, statut, client_id")
-    .eq("id", parsed.data.commandeId)
-    .eq("client_id", user.id)
-    .single();
+  const { data: brut } = await supabase.rpc("lire_commande", { p_id: parsed.data.commandeId });
+  const commande = brut as { id: string; prix_final: number; statut: string } | null;
 
   if (!commande) return NextResponse.json({ error: "Commande introuvable" }, { status: 404 });
   if (commande.statut !== "en_attente_paiement") {
