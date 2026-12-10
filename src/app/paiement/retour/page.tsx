@@ -37,7 +37,10 @@ export default async function RetourPaiementPage({ searchParams }: { searchParam
         <>
           <h1 className="font-display text-4xl">Merci !</h1>
           <p className="text-ink-muted">Ton paiement est bien reçu. Ta commande passe en préparation, je te tiens informé de la suite.</p>
-          <div>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Button href={`/facture/${commande.id}`} variant="pink">
+              Voir ma facture
+            </Button>
             <Button href="/boutique" variant="teal">
               Retour à la boutique
             </Button>

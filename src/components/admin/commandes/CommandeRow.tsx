@@ -73,6 +73,16 @@ export function CommandeRow({ commande }: { commande: CommandeRowData }) {
         <div>
           <div className="font-semibold uppercase">
             {commande.articleNom ?? `Tapis ${commande.categorie ?? "—"}`}
+            {["payee", "en_production", "expediee", "livree"].includes(statut) && (
+              <a
+                href={`/facture/${commande.id}`}
+                target="_blank"
+                rel="noreferrer"
+                className="ml-2 text-xs font-bold normal-case text-accent-gold hover:underline"
+              >
+                Facture
+              </a>
+            )}
             {commande.demandeDevisId && (
               <Link
                 href={`/admin/devis/${commande.demandeDevisId}`}

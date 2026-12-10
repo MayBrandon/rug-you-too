@@ -131,6 +131,8 @@ type CommandeRow = {
   client_telephone: string | null;
   client_email: string | null;
   lignes: { article_id: string; nom: string; prix: number; quantite: number; personnalisation?: string | null }[];
+  numero_facture: string | null;
+  facture_le: string | null;
   sumup_checkout_id: string | null;
   sumup_checkout_url: string | null;
   client_id: string | null;
@@ -202,6 +204,7 @@ export interface Database {
     Functions: {
       creer_demande_devis: { Args: { p_data: Record<string, unknown> }; Returns: string };
       lire_devis: { Args: { p_id: string }; Returns: unknown };
+      lire_facture: { Args: { p_id: string }; Returns: unknown };
       lire_commande: { Args: { p_id: string }; Returns: unknown };
       refuser_devis: { Args: { p_demande: string }; Returns: undefined };
       accepter_devis: { Args: { p_demande: string }; Returns: string };
