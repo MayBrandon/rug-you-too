@@ -15,6 +15,7 @@ export default async function PaiementPage({ params }: { params: { id: string } 
     statut: string;
     lignes: { article_id: string; nom: string; prix: number; quantite: number; personnalisation?: string | null }[] | null;
     adresse_livraison: string | null;
+    frais_livraison: number | null;
   } | null;
   if (!commande) notFound();
 
@@ -39,6 +40,12 @@ export default async function PaiementPage({ params }: { params: { id: string } 
           </ul>
         ) : (
           <p className="text-sm text-ink-muted">Tapis sur mesure (devis accepté)</p>
+        )}
+        {Number(commande.frais_livraison ?? 0) > 0 && (
+          <div className="flex justify-between text-sm">
+            <span>Livraison</span>
+            <span>{commande.frais_livraison} €</span>
+          </div>
         )}
         {commande.adresse_livraison && <p className="whitespace-pre-line border-t border-base-600 pt-3 text-sm text-ink-muted">Livraison : {commande.adresse_livraison}</p>}
         <div className="flex items-baseline justify-between border-t border-base-600 pt-3">

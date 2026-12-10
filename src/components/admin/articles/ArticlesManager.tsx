@@ -16,6 +16,7 @@ type Article = {
   actif: boolean;
   personnalisable: boolean;
   stock: number | null;
+  poids_g: number;
   note_rupture: string | null;
 };
 
@@ -54,10 +55,11 @@ function ChoixCategories({ valeur, onChange }: { valeur: CategorieTapis[]; onCha
 }
 
 function ChampsStock({
-  personnalisable, setPersonnalisable, stock, setStock, note, setNote,
+  personnalisable, setPersonnalisable, stock, setStock, poids, setPoids, note, setNote,
 }: {
   personnalisable: boolean; setPersonnalisable: (v: boolean) => void;
   stock: string; setStock: (v: string) => void;
+  poids: string; setPoids: (v: string) => void;
   note: string; setNote: (v: string) => void;
 }) {
   return (
@@ -69,6 +71,10 @@ function ChampsStock({
       <label className="flex w-full flex-col gap-1 text-xs text-ink-faint sm:w-72">
         Quantité en stock (laisse vide = pas de limite, 0 = épuisé)
         <input value={stock} onChange={(e) => setStock(e.target.value.replace(/[^0-9]/g, ""))} inputMode="numeric" className={CHAMP} placeholder="Ex : 5" />
+      </label>
+      <label className="flex w-full flex-col gap-1 text-xs text-ink-faint sm:w-72">
+        Poids emballé en grammes (sert à calculer la livraison)
+        <input value={poids} onChange={(e) => setPoids(e.target.value.replace(/[^0-9]/g, ""))} inputMode="numeric" className={CHAMP} placeholder="Ex : 1500" />
       </label>
       <label className="flex flex-col gap-1 text-xs text-ink-faint">
         Note affichée quand l&apos;article est épuisé (facultatif)
@@ -106,6 +112,7 @@ export function ArticlesManager({ articles }: { articles: Article[] }) {
   const [images, setImages] = useState<string[]>([]);
   const [personnalisable, setPersonnalisable] = useState(false);
   const [stock, setStock] = useState("");
+  const [poids, setPoids] = useState("");
   const [noteRupture, setNoteRupture] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -127,7 +134,7 @@ export function ArticlesManager({ articles }: { articles: Article[] }) {
     const res = await fetch("/api/admin/articles", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nom, description, prix, categories, images, personnalisable, stock: stock === "" ? null : Number(stock), noteRupture }),
+      body: JSON.stringify({ nom, description, prix, categories, images, personnalisable, stock: stock === "" ? null : Number(stock), poidsG: poids === "" ? 0 : Number(poids), noteRupture }),
     });
     setEnvoi(false);
     if (!res.ok) {
@@ -169,7 +176,7 @@ export function ArticlesManager({ articles }: { articles: Article[] }) {
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className={CHAMP} />
         </label>
 
-        <ChampsStock personnalisable={personnalisable} setPersonnalisable={setPersonnalisable} stock={stock} setStock={setStock} note={noteRupture} setNote={setNoteRupture} />
+        <ChampsStock personnalisable={personnalisable} setPersonnalisable={setPersonnalisable} stock={stock} setStock={setStock} poids={poids} setPoids={setPoids} note={noteRupture} setNote={setNoteRupture} />
 
         <div className="flex flex-wrap items-center gap-3">
           {images.map((url) => (
@@ -219,6 +226,7 @@ function ArticleLigne({ article }: { article: Article }) {
   const [images, setImages] = useState<string[]>(article.images);
   const [personnalisable, setPersonnalisable] = useState(article.personnalisable);
   const [stock, setStock] = useState(article.stock === null ? "" : String(article.stock));
+  const [poids, setPoids] = useState(String(article.poids_g ?? 0));
   const [noteRupture, setNoteRupture] = useState(article.note_rupture ?? "");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -251,7 +259,7 @@ function ArticleLigne({ article }: { article: Article }) {
 
   async function enregistrer() {
     setEnvoi(true);
-    const ok = await maj({ nom, description, prix, categories, images, personnalisable, stock: stock === "" ? null : Number(stock), noteRupture });
+    const ok = await maj({ nom, description, prix, categories, images, personnalisable, stock: stock === "" ? null : Number(stock), poidsG: poids === "" ? 0 : Number(poids), noteRupture });
     setEnvoi(false);
     if (ok) setEdition(false);
   }
@@ -264,6 +272,7 @@ function ArticleLigne({ article }: { article: Article }) {
     setImages(article.images);
     setPersonnalisable(article.personnalisable);
     setStock(article.stock === null ? "" : String(article.stock));
+    setPoids(String(article.poids_g ?? 0));
     setNoteRupture(article.note_rupture ?? "");
     setErreur(null);
     setEdition(false);
@@ -301,7 +310,7 @@ function ArticleLigne({ article }: { article: Article }) {
           Description
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className={CHAMP} />
         </label>
-        <ChampsStock personnalisable={personnalisable} setPersonnalisable={setPersonnalisable} stock={stock} setStock={setStock} note={noteRupture} setNote={setNoteRupture} />
+        <ChampsStock personnalisable={personnalisable} setPersonnalisable={setPersonnalisable} stock={stock} setStock={setStock} poids={poids} setPoids={setPoids} note={noteRupture} setNote={setNoteRupture} />
         <div className="flex flex-wrap items-center gap-3">
           {images.map((url) => (
             <div key={url} className="relative">

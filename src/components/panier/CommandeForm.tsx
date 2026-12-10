@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePanier } from "@/lib/panier";
@@ -13,9 +13,23 @@ export function CommandeForm() {
   const router = useRouter();
   const { lignes, total, pret, vider } = usePanier();
   const [v, setV] = useState({ prenom: "", nom: "", adresse: "", telephone: "", email: "" });
+  const [livraison, setLivraison] = useState<{ frais: number; offerteDes: number | null } | null>(null);
   const [cgv, setCgv] = useState(false);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+
+  const cle = JSON.stringify(lignes.map((l) => [l.articleId, l.quantite]));
+  useEffect(() => {
+    if (!pret || lignes.length === 0) return;
+    createClient()
+      .rpc("calculer_livraison", { p_items: lignes.map((l) => ({ article_id: l.articleId, quantite: l.quantite })) })
+      .then(({ data, error }) => {
+        const d = data as { frais: number; offerte_des: number | null } | null;
+        if (error) setErreur(error.message);
+        else if (d) setLivraison({ frais: Number(d.frais), offerteDes: d.offerte_des === null ? null : Number(d.offerte_des) });
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pret, cle]);
 
   if (!pret) return <p className="text-ink-faint">Chargement…</p>;
 
@@ -88,9 +102,16 @@ export function CommandeForm() {
             <span>{Math.round(l.prix * l.quantite * 100) / 100} €</span>
           </div>
         ))}
+        <div className="flex justify-between border-t border-base-600 pt-2">
+          <span>Livraison</span>
+          <span>{livraison === null ? "…" : livraison.frais === 0 ? "Offerte" : `${livraison.frais} €`}</span>
+        </div>
+        {livraison && livraison.frais > 0 && livraison.offerteDes !== null && (
+          <p className="text-xs text-accent-teal">Livraison offerte dès {livraison.offerteDes} € d&apos;achat.</p>
+        )}
         <div className="flex justify-between border-t border-base-600 pt-2 font-semibold">
           <span>Total</span>
-          <span className="text-accent-gold">{total} €</span>
+          <span className="text-accent-gold">{Math.round((total + (livraison?.frais ?? 0)) * 100) / 100} €</span>
         </div>
       </div>
 

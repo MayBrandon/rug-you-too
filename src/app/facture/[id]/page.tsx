@@ -19,6 +19,7 @@ type Facture = {
   client_email: string | null;
   client_telephone: string | null;
   adresse: string | null;
+  frais_livraison: number | null;
 };
 
 const euro = (n: number) => `${(Math.round(n * 100) / 100).toFixed(2).replace(".", ",")} €`;
@@ -52,6 +53,9 @@ export default async function FacturePage({ params }: { params: { id: string } }
             pu: f.prix_final,
           },
         ];
+
+  const frais = Number(f.frais_livraison ?? 0);
+  if (frais > 0) lignes.push({ libelle: "Frais de livraison", quantite: 1, pu: frais });
 
   const date = new Date(f.date).toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" });
   const nomClient = [f.client_prenom, f.client_nom].filter(Boolean).join(" ");

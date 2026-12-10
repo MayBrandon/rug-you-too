@@ -95,6 +95,7 @@ type ArticleRow = {
   categories: CategorieTapis[];
   personnalisable: boolean;
   stock: number | null;
+  poids_g: number;
   note_rupture: string | null;
   images: string[];
   actif: boolean;
@@ -131,6 +132,7 @@ type CommandeRow = {
   client_telephone: string | null;
   client_email: string | null;
   lignes: { article_id: string; nom: string; prix: number; quantite: number; personnalisation?: string | null }[];
+  frais_livraison: number;
   numero_facture: string | null;
   facture_le: string | null;
   sumup_checkout_id: string | null;
@@ -193,6 +195,12 @@ export interface Database {
         Update: Partial<ReglageRow>;
         Relationships: [];
       };
+      tarifs_livraison: {
+        Row: { id: string; poids_max_g: number; prix: number };
+        Insert: { id?: string; poids_max_g: number; prix: number };
+        Update: Partial<{ poids_max_g: number; prix: number }>;
+        Relationships: [];
+      };
       articles: {
         Row: ArticleRow;
         Insert: Partial<ArticleRow> & Pick<ArticleRow, "nom" | "slug" | "prix">;
@@ -204,6 +212,7 @@ export interface Database {
     Functions: {
       creer_demande_devis: { Args: { p_data: Record<string, unknown> }; Returns: string };
       lire_devis: { Args: { p_id: string }; Returns: unknown };
+      calculer_livraison: { Args: { p_items: { article_id: string; quantite: number }[] }; Returns: unknown };
       lire_facture: { Args: { p_id: string }; Returns: unknown };
       lire_commande: { Args: { p_id: string }; Returns: unknown };
       refuser_devis: { Args: { p_demande: string }; Returns: undefined };

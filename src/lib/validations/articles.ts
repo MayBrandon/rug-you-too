@@ -10,6 +10,7 @@ export const articleCreateSchema = z.object({
   images: z.array(z.string().url()).max(8).default([]),
   personnalisable: z.boolean().default(false),
   stock: z.number().int().min(0).nullable().default(null),
+  poidsG: z.number().int().min(0).max(100000).default(0),
   noteRupture: z.string().trim().max(500).optional().default(""),
 });
 export type ArticleCreateInput = z.infer<typeof articleCreateSchema>;
@@ -22,6 +23,7 @@ export const articleUpdateSchema = z.object({
   images: z.array(z.string().url()).max(8).optional(),
   personnalisable: z.boolean().optional(),
   stock: z.number().int().min(0).nullable().optional(),
+  poidsG: z.number().int().min(0).max(100000).optional(),
   noteRupture: z.string().trim().max(500).optional(),
   actif: z.boolean().optional(),
 });
