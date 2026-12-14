@@ -18,6 +18,8 @@ type Article = {
   stock: number | null;
   poids_g: number;
   note_rupture: string | null;
+  prix_barre: number | null;
+  vendu: boolean;
 };
 
 const CATEGORIES_CHOIX: { slug: CategorieTapis; label: string }[] = [
@@ -278,6 +280,27 @@ function ArticleLigne({ article }: { article: Article }) {
     setEdition(false);
   }
 
+  async function basculerPromo() {
+    if (article.prix_barre != null) {
+      if (!window.confirm(`Retirer la promo ? Le prix revient à ${article.prix_barre} €.`)) return;
+      await maj({ prix: article.prix_barre, prixBarre: null });
+      return;
+    }
+    const saisie = window.prompt(`Nouveau prix en promo (€) — prix actuel : ${article.prix} €`);
+    if (saisie === null) return;
+    const nouveau = Number(saisie.replace(",", ".").trim());
+    if (!Number.isFinite(nouveau) || nouveau < 0 || nouveau >= article.prix) {
+      setErreur("Le prix promo doit être inférieur au prix actuel.");
+      return;
+    }
+    await maj({ prix: nouveau, prixBarre: article.prix });
+  }
+
+  async function basculerVendu() {
+    if (!article.vendu && !window.confirm(`Marquer « ${article.nom} » comme vendu ? Il ne pourra plus être commandé.`)) return;
+    await maj({ vendu: !article.vendu });
+  }
+
   async function supprimer() {
     if (!window.confirm(`Supprimer « ${article.nom} » ?`)) return;
     const res = await fetch(`/api/admin/articles/${article.id}`, { method: "DELETE" });
@@ -368,12 +391,31 @@ function ArticleLigne({ article }: { article: Article }) {
           {article.actif ? "En ligne" : "Masqué"}
           {(article.categories ?? []).length > 0 ? ` · ${(article.categories ?? []).join(", ")}` : ""}
           {article.personnalisable ? " · Personnalisable" : ""}
-          {article.stock === null ? "" : article.stock === 0 ? " · Épuisé" : ` · Stock : ${article.stock}`}
+          {article.vendu ? " · Vendu" : article.stock === null ? "" : article.stock === 0 ? " · Épuisé" : ` · Stock : ${article.stock}`}
+          {article.prix_barre != null ? " · En promo" : ""}
         </div>
       </div>
-      <span className="font-display text-xl text-accent-gold">{article.prix} €</span>
+      <span className="flex flex-col items-end leading-tight">
+        {article.prix_barre != null && <span className="text-xs text-ink-faint line-through">{article.prix_barre} €</span>}
+        <span className="font-display text-xl text-accent-gold">{article.prix} €</span>
+      </span>
       <button type="button" onClick={() => setEdition(true)} className="bg-accent-teal px-3 py-2 text-xs font-bold uppercase text-base-950">
         Modifier
+      </button>
+      <button
+        type="button"
+        onClick={basculerPromo}
+        disabled={article.vendu}
+        className={`px-3 py-2 text-xs font-bold uppercase disabled:opacity-40 ${article.prix_barre != null ? "bg-accent-pink text-base-950" : "border border-accent-pink text-accent-pink"}`}
+      >
+        {article.prix_barre != null ? "Retirer promo" : "Promo"}
+      </button>
+      <button
+        type="button"
+        onClick={basculerVendu}
+        className={`px-3 py-2 text-xs font-bold uppercase ${article.vendu ? "bg-accent-gold text-base-950" : "border border-accent-gold text-accent-gold"}`}
+      >
+        {article.vendu ? "Remettre en vente" : "Vendu"}
       </button>
       <button type="button" onClick={() => maj({ actif: !article.actif })} className="border border-base-600 px-3 py-2 text-xs uppercase hover:border-accent-pink">
         {article.actif ? "Masquer" : "Afficher"}

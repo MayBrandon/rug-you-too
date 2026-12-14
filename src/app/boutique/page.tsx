@@ -52,24 +52,34 @@ export default async function BoutiquePage({ searchParams }: { searchParams: { c
           <Link key={a.id} href={`/boutique/${a.slug}`} className="group flex flex-col gap-3 border border-base-600 bg-base-800 p-4">
             {a.images[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={a.images[0]} alt={a.nom} className="aspect-square w-full object-cover" />
+              <img src={a.images[0]} alt={a.nom} className={`aspect-square w-full object-cover ${a.vendu ? "opacity-50" : ""}`} />
             ) : (
               <div className="flex aspect-square w-full items-center justify-center bg-base-700 text-sm text-ink-faint">Photo à venir</div>
             )}
-            {((a.categories ?? []).length > 0 || a.stock === 0 || a.personnalisable) && (
+            {((a.categories ?? []).length > 0 || a.stock === 0 || a.vendu || a.prix_barre != null || a.personnalisable) && (
               <div className="flex flex-wrap gap-2 text-[11px] font-bold uppercase">
                 {(a.categories ?? []).map((c) => (
                   <span key={c} className="border border-accent-pink px-2 py-1 text-accent-pink">
                     {c}
                   </span>
                 ))}
-                {a.stock === 0 && <span className="bg-accent-gold px-2 py-1 text-base-950">Épuisé</span>}
+                {a.vendu ? (
+                  <span className="bg-accent-gold px-2 py-1 text-base-950">Vendu</span>
+                ) : (
+                  <>
+                    {a.stock === 0 && <span className="bg-accent-gold px-2 py-1 text-base-950">Épuisé</span>}
+                    {a.prix_barre != null && <span className="bg-accent-pink px-2 py-1 text-base-950">Promo</span>}
+                  </>
+                )}
                 {a.personnalisable && <span className="bg-accent-teal px-2 py-1 text-base-950">Personnalisable</span>}
               </div>
             )}
             <div className="flex items-baseline justify-between gap-3">
               <span className="font-semibold group-hover:text-accent-pink">{a.nom}</span>
-              <span className="font-display text-xl text-accent-gold">{a.prix} €</span>
+              <span className="flex items-baseline gap-2">
+                {a.prix_barre != null && !a.vendu && <span className="text-sm text-ink-faint line-through">{a.prix_barre} €</span>}
+                <span className="font-display text-xl text-accent-gold">{a.prix} €</span>
+              </span>
             </div>
           </Link>
         ))}

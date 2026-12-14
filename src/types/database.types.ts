@@ -97,6 +97,8 @@ type ArticleRow = {
   stock: number | null;
   poids_g: number;
   note_rupture: string | null;
+  prix_barre: number | null;
+  vendu: boolean;
   images: string[];
   actif: boolean;
   ordre: number;

@@ -27,7 +27,16 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         <GalerieArticle images={article.images} nom={article.nom} />
         <div className="flex flex-col gap-6">
           <h1 className="font-display text-4xl uppercase">{article.nom}</h1>
-          <span className="font-display text-3xl text-accent-gold">{article.prix} €</span>
+          <div className="flex flex-wrap items-baseline gap-3">
+            {article.prix_barre != null && !article.vendu && (
+              <>
+                <span className="text-xl text-ink-faint line-through">{article.prix_barre} €</span>
+                <span className="bg-accent-pink px-2 py-1 text-xs font-bold uppercase text-base-950">Promo</span>
+              </>
+            )}
+            <span className="font-display text-3xl text-accent-gold">{article.prix} €</span>
+            {article.vendu && <span className="bg-accent-gold px-2 py-1 text-xs font-bold uppercase text-base-950">Vendu</span>}
+          </div>
           {article.description && <p className="whitespace-pre-line text-ink-muted">{article.description}</p>}
           {(article.categories ?? []).length > 0 && (
             <div className="flex flex-wrap gap-2 text-xs font-bold uppercase">
@@ -41,7 +50,16 @@ export default async function ArticlePage({ params }: { params: { slug: string }
           {article.personnalisable && (
             <span className="w-fit bg-accent-teal px-3 py-1 text-xs font-bold uppercase text-base-950">Personnalisable</span>
           )}
-          {article.stock === 0 ? (
+          {article.vendu ? (
+            <div className="flex flex-col gap-4 border-2 border-accent-gold bg-base-800 p-5">
+              <p className="font-display text-xl text-accent-gold">Cet article est vendu</p>
+              <p className="text-sm text-ink-muted">Tu aimes le modèle ? Je peux t&apos;en faire un autre, écris-moi.</p>
+              <ContactForm
+                articleSlug={article.slug}
+                messageInitial={`Bonjour, l'article « ${article.nom} » est vendu. Pouvez-vous m'en faire un similaire ?`}
+              />
+            </div>
+          ) : article.stock === 0 ? (
             <div className="flex flex-col gap-4 border-2 border-accent-gold bg-base-800 p-5">
               <p className="font-display text-xl text-accent-gold">Plus en stock</p>
               <p className="whitespace-pre-line text-sm text-ink-muted">
