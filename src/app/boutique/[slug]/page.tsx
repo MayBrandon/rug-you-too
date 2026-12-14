@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { AjouterAuPanier } from "@/components/panier/AjouterAuPanier";
+import { GalerieArticle } from "@/components/boutique/GalerieArticle";
 import { ContactForm } from "@/components/contact/ContactForm";
 
 export const dynamic = "force-dynamic";
@@ -23,16 +24,7 @@ export default async function ArticlePage({ params }: { params: { slug: string }
         ← Boutique
       </Link>
       <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
-        <div className="flex flex-col gap-3">
-          {article.images.length > 0 ? (
-            article.images.map((url) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={url} src={url} alt={article.nom} className="w-full object-cover" />
-            ))
-          ) : (
-            <div className="flex aspect-square w-full items-center justify-center bg-base-700 text-ink-faint">Photo à venir</div>
-          )}
-        </div>
+        <GalerieArticle images={article.images} nom={article.nom} />
         <div className="flex flex-col gap-6">
           <h1 className="font-display text-4xl uppercase">{article.nom}</h1>
           <span className="font-display text-3xl text-accent-gold">{article.prix} €</span>
