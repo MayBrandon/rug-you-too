@@ -21,10 +21,12 @@ export function GalerieArticle({ images, nom }: { images: string[]; nom: string 
     <div className="flex flex-col gap-3">
       <div
         className="relative aspect-square w-full overflow-hidden bg-base-800"
-        onTouchStart={(e) => setDebutTouche(e.touches[0].clientX)}
+        onTouchStart={(e) => setDebutTouche(e.touches[0]?.clientX ?? null)}
         onTouchEnd={(e) => {
           if (debutTouche === null || total < 2) return;
-          const diff = e.changedTouches[0].clientX - debutTouche;
+          const fin = e.changedTouches[0]?.clientX;
+          if (fin === undefined) return;
+          const diff = fin - debutTouche;
           if (Math.abs(diff) > 40) aller(diff < 0 ? index + 1 : index - 1);
           setDebutTouche(null);
         }}
