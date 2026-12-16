@@ -3,19 +3,21 @@
 import Link from "next/link";
 import { usePanier } from "@/lib/panier";
 import { Button } from "@/components/ui/Button";
+import { useI18n } from "@/lib/i18n/client";
 
 export function PanierContenu() {
   const { lignes, total, pret, changerQuantite, changerPersonnalisation, retirer } = usePanier();
+  const { t, locale, prix } = useI18n();
 
-  if (!pret) return <p className="text-ink-faint">Chargement…</p>;
+  if (!pret) return <p className="text-ink-faint">{t("pc.chargement")}</p>;
 
   if (lignes.length === 0) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-ink-muted">Ton panier est vide.</p>
+        <p className="text-ink-muted">{t("pc.vide")}</p>
         <div>
           <Button href="/boutique" variant="teal">
-            Voir la boutique
+            {t("pc.voirBoutique")}
           </Button>
         </div>
       </div>
@@ -37,24 +39,24 @@ export function PanierContenu() {
               <Link href={`/boutique/${l.slug}`} className="font-semibold hover:text-accent-pink">
                 {l.nom}
               </Link>
-              <div className="text-sm text-ink-faint">{l.prix} € l&apos;unité</div>
+              <div className="text-sm text-ink-faint">{prix(l.prix)} {t("pc.unite")}</div>
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" aria-label="Moins" onClick={() => changerQuantite(l.articleId, l.quantite - 1)} className="h-11 w-11 border border-base-600 text-lg hover:border-accent-pink">
+              <button type="button" aria-label={t("pc.moins")} onClick={() => changerQuantite(l.articleId, l.quantite - 1)} className="h-11 w-11 border border-base-600 text-lg hover:border-accent-pink">
                 −
               </button>
               <span className="w-8 text-center">{l.quantite}</span>
-              <button type="button" aria-label="Plus" onClick={() => changerQuantite(l.articleId, l.quantite + 1)} className="h-11 w-11 border border-base-600 text-lg hover:border-accent-pink">
+              <button type="button" aria-label={t("pc.plus")} onClick={() => changerQuantite(l.articleId, l.quantite + 1)} className="h-11 w-11 border border-base-600 text-lg hover:border-accent-pink">
                 +
               </button>
             </div>
-            <span className="w-24 text-right font-display text-xl text-accent-gold">{Math.round(l.prix * l.quantite * 100) / 100} €</span>
+            <span className="w-24 text-right font-display text-xl text-accent-gold">{prix(l.prix * l.quantite)}</span>
             <button type="button" onClick={() => retirer(l.articleId)} className="text-xs uppercase text-accent-pink hover:underline">
-              Retirer
+              {t("pc.retirer")}
             </button>
             {l.personnalisation !== "" && (
               <label className="flex w-full flex-col gap-1 text-xs text-ink-faint">
-                Personnalisation
+                {t("pc.perso")}
                 <textarea
                   value={l.personnalisation}
                   onChange={(e) => changerPersonnalisation(l.articleId, e.target.value)}
@@ -64,19 +66,20 @@ export function PanierContenu() {
                 />
               </label>
             )}
-            {l.stockMax !== null && l.quantite >= l.stockMax && <p className="w-full text-xs text-accent-gold">Quantité maximum en stock atteinte.</p>}
+            {l.stockMax !== null && l.quantite >= l.stockMax && <p className="w-full text-xs text-accent-gold">{t("pc.stockMax")}</p>}
           </li>
         ))}
       </ul>
 
       <div className="flex items-baseline justify-between border-t border-base-600 pt-4">
-        <span className="uppercase text-ink-faint">Total</span>
-        <span className="font-display text-3xl text-accent-gold">{total} €</span>
+        <span className="uppercase text-ink-faint">{t("pc.total")}</span>
+        <span className="font-display text-3xl text-accent-gold">{prix(total)}</span>
       </div>
+      {locale === "en" && <p className="-mt-4 text-xs text-ink-faint">{t("devise.note")}</p>}
 
       <div>
         <Button href="/commande" variant="pink">
-          Passer commande
+          {t("pc.commander")}
         </Button>
       </div>
     </div>

@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { useI18n } from "@/lib/i18n/client";
 
 export function GalerieArticle({ images, nom }: { images: string[]; nom: string }) {
+  const { t } = useI18n();
   const [index, setIndex] = useState(0);
   const [debutTouche, setDebutTouche] = useState<number | null>(null);
 
   if (images.length === 0) {
     return (
       <div className="flex aspect-square w-full items-center justify-center bg-base-700 text-ink-faint">
-        Photo à venir
+        {t("galerie.aVenir")}
       </div>
     );
   }
@@ -32,13 +34,13 @@ export function GalerieArticle({ images, nom }: { images: string[]; nom: string 
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={images[index]} alt={`${nom} – photo ${index + 1}`} className="h-full w-full object-contain" />
+        <img src={images[index]} alt={`${nom} – ${t("galerie.photo", { n: index + 1 })}`} className="h-full w-full object-contain" />
         {total > 1 && (
           <>
             <button
               type="button"
               onClick={() => aller(index - 1)}
-              aria-label="Photo précédente"
+              aria-label={t("galerie.precedente")}
               className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-base-950/70 text-xl text-ink-light"
             >
               ‹
@@ -46,7 +48,7 @@ export function GalerieArticle({ images, nom }: { images: string[]; nom: string 
             <button
               type="button"
               onClick={() => aller(index + 1)}
-              aria-label="Photo suivante"
+              aria-label={t("galerie.suivante")}
               className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-base-950/70 text-xl text-ink-light"
             >
               ›
@@ -64,7 +66,7 @@ export function GalerieArticle({ images, nom }: { images: string[]; nom: string 
               key={url}
               type="button"
               onClick={() => setIndex(i)}
-              aria-label={`Voir la photo ${i + 1}`}
+              aria-label={t("galerie.voir", { n: i + 1 })}
               className={`h-16 w-16 shrink-0 overflow-hidden border-2 ${i === index ? "border-accent-pink" : "border-base-600"}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}

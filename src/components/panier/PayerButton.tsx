@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { useI18n } from "@/lib/i18n/client";
 
 export function PayerButton({ commandeId }: { commandeId: string }) {
+  const { t } = useI18n();
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -18,13 +20,13 @@ export function PayerButton({ commandeId }: { commandeId: string }) {
       });
       const corps = await res.json().catch(() => null);
       if (!res.ok || !corps?.url) {
-        setErreur(corps?.error ?? "Le paiement n'a pas pu démarrer.");
+        setErreur(corps?.error ?? t("pay.erreur"));
         setEnvoi(false);
         return;
       }
       window.location.href = corps.url;
     } catch {
-      setErreur("Problème de connexion, réessaie.");
+      setErreur(t("pay.connexion"));
       setEnvoi(false);
     }
   }
@@ -32,7 +34,7 @@ export function PayerButton({ commandeId }: { commandeId: string }) {
   return (
     <div className="flex flex-col gap-3">
       <Button variant="pink" onClick={payer} disabled={envoi}>
-        {envoi ? "Redirection…" : "Payer par carte"}
+        {envoi ? t("pay.redirection") : t("pay.bouton")}
       </Button>
       {erreur && <p className="text-sm text-accent-pink">{erreur}</p>}
     </div>

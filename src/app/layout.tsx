@@ -8,6 +8,8 @@ import { getAmbiance } from "@/lib/ambiance";
 import { AmbianceBanner } from "@/components/ambiance/AmbianceBanner";
 import { PanierProvider } from "@/lib/panier";
 import { AmbianceFx } from "@/components/ambiance/AmbianceFx";
+import { LocaleProvider } from "@/lib/i18n/client";
+import { getI18n } from "@/lib/i18n/server";
 
 const anton = Anton({
   subsets: ["latin"],
@@ -21,17 +23,18 @@ const barlow = Barlow_Condensed({
   variable: "--font-body",
 });
 
-export const metadata: Metadata = {
-  title: `${SITE_NAME} — Tapis personnalisés voiture, sol, mur, bureau`,
-  description:
-    "Configure ton tapis sur mesure — voiture, sol, mur ou bureau — et reçois un devis gratuit.",
-};
+export function generateMetadata(): Metadata {
+  const { t } = getI18n();
+  return { title: `${SITE_NAME} — ${t("meta.titre")}`, description: t("meta.description") };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const ambiance = await getAmbiance();
+  const { locale } = getI18n();
   return (
-    <html lang="fr" data-ambiance={ambiance} className={`${anton.variable} ${barlow.variable}`}>
+    <html lang={locale} data-ambiance={ambiance} className={`${anton.variable} ${barlow.variable}`}>
       <body className="font-body">
+        <LocaleProvider locale={locale}>
         <PanierProvider>
           <AmbianceBanner ambiance={ambiance} />
           <Header />
@@ -39,6 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
           <AmbianceFx ambiance={ambiance} />
         </PanierProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

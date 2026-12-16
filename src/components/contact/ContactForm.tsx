@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { createClient } from "@/lib/supabase/client";
 import { compresserImage } from "@/lib/compresser-image";
+import { useI18n } from "@/lib/i18n/client";
 
 const CHAMP =
   "border border-base-600 bg-base-800 p-3 text-base text-ink-light focus:border-accent-pink focus:outline-none";
@@ -12,13 +13,14 @@ export function ContactForm({
   sujetInitial = "",
   messageInitial = "",
   articleSlug = "",
-  messageLabel = "Message",
+  messageLabel,
 }: {
   sujetInitial?: string;
   messageInitial?: string;
   articleSlug?: string;
   messageLabel?: string;
 }) {
+  const { t } = useI18n();
   const [valeurs, setValeurs] = useState({ nom: "", email: "", telephone: "", sujet: sujetInitial, message: messageInitial, site: "" });
   const [fichiers, setFichiers] = useState<{ chemin: string; nom: string }[]>([]);
   const [televersement, setTeleversement] = useState(false);
@@ -34,7 +36,7 @@ export function ContactForm({
     if (!liste || liste.length === 0) return;
     setErreur(null);
     if (fichiers.length + liste.length > 5) {
-      setErreur("5 images maximum.");
+      setErreur(t("cf.max5"));
       return;
     }
     setTeleversement(true);
@@ -42,7 +44,7 @@ export function ContactForm({
     const nouveaux: { chemin: string; nom: string }[] = [];
     for (const original of Array.from(liste)) {
       if (!original.type.startsWith("image/")) {
-        setErreur(`"${original.name}" n'est pas une image.`);
+        setErreur(t("cf.pasImage", { nom: original.name }));
         continue;
       }
       const file = await compresserImage(original, 2400);
@@ -50,7 +52,7 @@ export function ContactForm({
       const chemin = `contact/${crypto.randomUUID()}/${nomPropre}`;
       const { error } = await supabase.storage.from("contact-uploads").upload(chemin, file, { upsert: false });
       if (error) {
-        setErreur(`Envoi de "${original.name}" impossible : ${error.message}`);
+        setErreur(t("cf.echecEnvoi", { nom: original.name, raison: error.message }));
         continue;
       }
       nouveaux.push({ chemin, nom: original.name });
@@ -74,13 +76,13 @@ export function ContactForm({
         const champs = body?.error?.fieldErrors as Record<string, string[]> | undefined;
         setErreur(
           (champs && Object.values(champs).flat()[0]) ||
-            (typeof body?.error === "string" ? body.error : "Envoi impossible, réessaie.")
+            (typeof body?.error === "string" ? body.error : t("cf.impossible"))
         );
         return;
       }
       setEnvoye(true);
     } catch {
-      setErreur("Problème de connexion, réessaie.");
+      setErreur(t("pay.connexion"));
     } finally {
       setEnvoi(false);
     }
@@ -89,8 +91,8 @@ export function ContactForm({
   if (envoye) {
     return (
       <div className="border-2 border-accent-teal bg-base-800 p-6">
-        <p className="font-display text-2xl">Message envoyé</p>
-        <p className="mt-2 text-ink-muted">Merci, je te réponds dès que possible.</p>
+        <p className="font-display text-2xl">{t("cf.envoye")}</p>
+        <p className="mt-2 text-ink-muted">{t("cf.merci")}</p>
       </div>
     );
   }
@@ -99,30 +101,30 @@ export function ContactForm({
     <form onSubmit={envoyer} className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">
-          Nom
+          {t("cf.nom")}
           <input required value={valeurs.nom} onChange={(e) => maj("nom", e.target.value)} className={CHAMP} autoComplete="name" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Email
+          {t("cf.email")}
           <input required type="email" value={valeurs.email} onChange={(e) => maj("email", e.target.value)} className={CHAMP} autoComplete="email" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Téléphone (facultatif)
+          {t("cf.tel")}
           <input type="tel" value={valeurs.telephone} onChange={(e) => maj("telephone", e.target.value)} className={CHAMP} autoComplete="tel" />
         </label>
         {!articleSlug && (
           <label className="flex flex-col gap-1 text-sm">
-            Sujet (facultatif)
+            {t("cf.sujet")}
             <input value={valeurs.sujet} onChange={(e) => maj("sujet", e.target.value)} className={CHAMP} />
           </label>
         )}
       </div>
       <label className="flex flex-col gap-1 text-sm">
-        {messageLabel}
+        {messageLabel ?? t("cf.message")}
         <textarea required rows={6} value={valeurs.message} onChange={(e) => maj("message", e.target.value)} className={CHAMP} />
       </label>
       <div className="flex flex-col gap-2 text-sm">
-        <span>Images (facultatif) : logo, photo, idée de motif</span>
+        <span>{t("cf.images")}</span>
         <input
           type="file"
           accept="image/*"
@@ -134,14 +136,14 @@ export function ContactForm({
           }}
           className="text-base text-ink-muted file:mr-3 file:border file:border-base-600 file:bg-base-800 file:px-3 file:py-2 file:text-ink-light"
         />
-        {televersement && <span className="text-ink-faint">Envoi des images…</span>}
+        {televersement && <span className="text-ink-faint">{t("cf.envoiImages")}</span>}
         {fichiers.length > 0 && (
           <ul className="flex flex-col gap-1 text-ink-muted">
             {fichiers.map((f) => (
               <li key={f.chemin} className="flex items-center justify-between gap-3">
                 <span className="truncate">{f.nom}</span>
                 <button type="button" onClick={() => setFichiers((l) => l.filter((x) => x.chemin !== f.chemin))} className="text-xs uppercase text-accent-pink hover:underline">
-                  Retirer
+                  {t("cf.retirer")}
                 </button>
               </li>
             ))}
@@ -150,14 +152,14 @@ export function ContactForm({
       </div>
       <div className="hidden" aria-hidden="true">
         <label>
-          Ne pas remplir
+          {t("cf.nePasRemplir")}
           <input tabIndex={-1} autoComplete="off" value={valeurs.site} onChange={(e) => maj("site", e.target.value)} />
         </label>
       </div>
       {erreur && <p className="text-sm text-accent-pink">{erreur}</p>}
       <div>
         <Button variant="teal" type="submit" disabled={envoi || televersement}>
-          {envoi ? "Envoi…" : "Envoyer"}
+          {envoi ? t("cf.envoi") : t("cf.envoyer")}
         </Button>
       </div>
     </form>

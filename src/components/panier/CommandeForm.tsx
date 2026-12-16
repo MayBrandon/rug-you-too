@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 import { usePanier } from "@/lib/panier";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
+import { useI18n } from "@/lib/i18n/client";
+import { formatEuros } from "@/lib/i18n/config";
 
 const CHAMP = "border border-base-600 bg-base-800 p-3 text-base text-ink-light focus:border-accent-pink focus:outline-none";
 
 export function CommandeForm() {
   const router = useRouter();
+  const { t, locale, prix } = useI18n();
   const { lignes, total, pret, vider } = usePanier();
   const [v, setV] = useState({ prenom: "", nom: "", adresse: "", telephone: "", email: "" });
   const [livraison, setLivraison] = useState<{ frais: number; offerteDes: number | null } | null>(null);
@@ -31,15 +34,15 @@ export function CommandeForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pret, cle]);
 
-  if (!pret) return <p className="text-ink-faint">Chargement…</p>;
+  if (!pret) return <p className="text-ink-faint">{t("pc.chargement")}</p>;
 
   if (lignes.length === 0) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="text-ink-muted">Ton panier est vide.</p>
+        <p className="text-ink-muted">{t("pc.vide")}</p>
         <div>
           <Button href="/boutique" variant="teal">
-            Voir la boutique
+            {t("pc.voirBoutique")}
           </Button>
         </div>
       </div>
@@ -61,7 +64,7 @@ export function CommandeForm() {
     });
     setEnvoi(false);
     if (error || !data) {
-      setErreur(error?.message ?? "Impossible de créer la commande.");
+      setErreur(error?.message ?? t("cmd.erreur"));
       return;
     }
     vider();
@@ -72,25 +75,25 @@ export function CommandeForm() {
     <form onSubmit={valider} className="flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm">
-          Prénom
+          {t("cmd.prenom")}
           <input required value={v.prenom} onChange={(e) => maj("prenom", e.target.value)} className={CHAMP} autoComplete="given-name" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Nom
+          {t("cmd.nom")}
           <input required value={v.nom} onChange={(e) => maj("nom", e.target.value)} className={CHAMP} autoComplete="family-name" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Téléphone
+          {t("cmd.tel")}
           <input required type="tel" value={v.telephone} onChange={(e) => maj("telephone", e.target.value)} className={CHAMP} autoComplete="tel" />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Email
+          {t("cmd.email")}
           <input required type="email" value={v.email} onChange={(e) => maj("email", e.target.value)} className={CHAMP} autoComplete="email" />
         </label>
       </div>
       <label className="flex flex-col gap-1 text-sm">
-        Adresse de livraison
-        <textarea required rows={3} value={v.adresse} onChange={(e) => maj("adresse", e.target.value)} className={CHAMP} placeholder="Rue, code postal, ville" autoComplete="street-address" />
+        {t("cmd.adresse")}
+        <textarea required rows={3} value={v.adresse} onChange={(e) => maj("adresse", e.target.value)} className={CHAMP} placeholder={t("cmd.adressePlaceholder")} autoComplete="street-address" />
       </label>
 
       <div className="flex flex-col gap-2 border border-base-600 bg-base-800 p-4 text-sm">
@@ -99,28 +102,33 @@ export function CommandeForm() {
             <span>
               {l.quantite} × {l.nom}
             </span>
-            <span>{Math.round(l.prix * l.quantite * 100) / 100} €</span>
+            <span>{prix(l.prix * l.quantite)}</span>
           </div>
         ))}
         <div className="flex justify-between border-t border-base-600 pt-2">
-          <span>Livraison</span>
-          <span>{livraison === null ? "…" : livraison.frais === 0 ? "Offerte" : `${livraison.frais} €`}</span>
+          <span>{t("cmd.livraison")}</span>
+          <span>{livraison === null ? "…" : livraison.frais === 0 ? t("cmd.offerte") : prix(livraison.frais)}</span>
         </div>
         {livraison && livraison.frais > 0 && livraison.offerteDes !== null && (
-          <p className="text-xs text-accent-teal">Livraison offerte dès {livraison.offerteDes} € d&apos;achat.</p>
+          <p className="text-xs text-accent-teal">{t("cmd.offerteDes", { prix: prix(livraison.offerteDes) })}</p>
         )}
         <div className="flex justify-between border-t border-base-600 pt-2 font-semibold">
-          <span>Total</span>
-          <span className="text-accent-gold">{Math.round((total + (livraison?.frais ?? 0)) * 100) / 100} €</span>
+          <span>{t("cmd.total")}</span>
+          <span className="text-accent-gold">{prix(total + (livraison?.frais ?? 0))}</span>
         </div>
+        {locale === "en" && (
+          <p className="text-xs text-ink-faint">
+            {t("devise.note")} ({formatEuros(total + (livraison?.frais ?? 0))})
+          </p>
+        )}
       </div>
 
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" required checked={cgv} onChange={(e) => setCgv(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#2DE0C4]" />
         <span>
-          J&apos;ai lu et j&apos;accepte les{" "}
+          {t("cmd.cgv1")}{" "}
           <Link href="/cgv" target="_blank" className="text-accent-teal underline">
-            conditions générales de vente
+            {t("cmd.cgv2")}
           </Link>
           .
         </span>
@@ -129,10 +137,10 @@ export function CommandeForm() {
       {erreur && <p className="text-sm text-accent-pink">{erreur}</p>}
       <div className="flex flex-wrap items-center gap-4">
         <Button variant="pink" type="submit" disabled={envoi || !cgv}>
-          {envoi ? "…" : "Continuer vers le paiement"}
+          {envoi ? "…" : t("cmd.continuer")}
         </Button>
         <Link href="/panier" className="text-sm text-accent-teal hover:underline">
-          Retour au panier
+          {t("cmd.retour")}
         </Link>
       </div>
     </form>

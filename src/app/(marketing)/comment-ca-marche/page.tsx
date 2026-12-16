@@ -1,38 +1,15 @@
 import { Button } from "@/components/ui/Button";
+import { getI18n } from "@/lib/i18n/server";
 
-const ETAPES = [
-  {
-    titre: "1. Tu configures",
-    texte:
-      "Choisis ta catégorie (voiture, sol, mur, bureau), puis la taille, la forme et tes couleurs. Décris ton projet et ajoute une photo ou un design de référence.",
-  },
-  {
-    titre: "2. On te propose un devis",
-    texte:
-      "On étudie ta demande et on te propose un prix ferme et un délai de fabrication, adaptés à ta configuration exacte.",
-  },
-  {
-    titre: "3. Tu valides",
-    texte: "Si le devis te convient, tu le valides et passes au paiement en toute sécurité.",
-  },
-  {
-    titre: "4. On tufte ton tapis",
-    texte:
-      "Chaque tapis est tufté à la main, dans les règles de l'art, à partir de ta configuration — rien n'est produit en série.",
-  },
-  {
-    titre: "5. Livraison",
-    texte:
-      "Ton tapis est expédié avec un numéro de suivi, consultable à tout moment depuis ton compte.",
-  },
-];
 
 export default function CommentCaMarchePage() {
+  const { t } = getI18n();
+  const ETAPES = ([1, 2, 3, 4, 5] as const).map((n) => ({ titre: t(`proc.${n}.t`), texte: t(`proc.${n}.x`) }));
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-10 px-5 py-12 sm:px-8 sm:py-20">
       <div className="flex flex-col gap-3 text-center">
-        <span className="text-sm font-bold uppercase tracking-[2px] text-accent-pink">Le process</span>
-        <h1 className="font-display text-4xl">Du configurateur à la livraison</h1>
+        <span className="text-sm font-bold uppercase tracking-[2px] text-accent-pink">{t("proc.sur")}</span>
+        <h1 className="font-display text-4xl">{t("proc.titre")}</h1>
       </div>
 
       <div className="flex flex-col gap-6">
@@ -46,7 +23,7 @@ export default function CommentCaMarchePage() {
 
       <div className="flex justify-center">
         <Button href="/devis" variant="pink">
-          Démarrer ma demande de devis
+          {t("proc.cta")}
         </Button>
       </div>
     </div>

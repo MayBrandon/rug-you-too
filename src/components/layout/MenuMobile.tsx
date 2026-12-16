@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { useI18n } from "@/lib/i18n/client";
 
 export function MenuMobile({ liens }: { liens: { href: string; label: string }[] }) {
+  const { t } = useI18n();
   const [ouvert, setOuvert] = useState(false);
   const racine = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -34,7 +36,7 @@ export function MenuMobile({ liens }: { liens: { href: string; label: string }[]
         type="button"
         onClick={() => setOuvert((o) => !o)}
         aria-expanded={ouvert}
-        aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"}
+        aria-label={ouvert ? t("menu.fermer") : t("menu.ouvrir")}
         className="flex h-11 w-11 items-center justify-center border border-base-600 text-ink-light"
       >
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -50,7 +52,7 @@ export function MenuMobile({ liens }: { liens: { href: string; label: string }[]
           ))}
           <div className="pt-3">
             <Button href="/devis" variant="teal" className="w-full">
-              Demander un devis
+              {t("nav.devis")}
             </Button>
           </div>
         </nav>
