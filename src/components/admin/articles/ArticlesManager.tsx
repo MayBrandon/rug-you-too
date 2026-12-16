@@ -20,6 +20,8 @@ type Article = {
   note_rupture: string | null;
   prix_barre: number | null;
   vendu: boolean;
+  nom_en: string | null;
+  description_en: string | null;
 };
 
 const CATEGORIES_CHOIX: { slug: CategorieTapis; label: string }[] = [
@@ -223,6 +225,8 @@ function ArticleLigne({ article }: { article: Article }) {
   const [edition, setEdition] = useState(false);
   const [nom, setNom] = useState(article.nom);
   const [description, setDescription] = useState(article.description ?? "");
+  const [nomEn, setNomEn] = useState(article.nom_en ?? "");
+  const [descriptionEn, setDescriptionEn] = useState(article.description_en ?? "");
   const [prix, setPrix] = useState(String(article.prix));
   const [categories, setCategories] = useState<CategorieTapis[]>(article.categories ?? []);
   const [images, setImages] = useState<string[]>(article.images);
@@ -261,7 +265,7 @@ function ArticleLigne({ article }: { article: Article }) {
 
   async function enregistrer() {
     setEnvoi(true);
-    const ok = await maj({ nom, description, prix, categories, images, personnalisable, stock: stock === "" ? null : Number(stock), poidsG: poids === "" ? 0 : Number(poids), noteRupture });
+    const ok = await maj({ nom, description, nomEn, descriptionEn, prix, categories, images, personnalisable, stock: stock === "" ? null : Number(stock), poidsG: poids === "" ? 0 : Number(poids), noteRupture });
     setEnvoi(false);
     if (ok) setEdition(false);
   }
@@ -269,6 +273,8 @@ function ArticleLigne({ article }: { article: Article }) {
   function annuler() {
     setNom(article.nom);
     setDescription(article.description ?? "");
+    setNomEn(article.nom_en ?? "");
+    setDescriptionEn(article.description_en ?? "");
     setPrix(String(article.prix));
     setCategories(article.categories ?? []);
     setImages(article.images);
@@ -332,6 +338,14 @@ function ArticleLigne({ article }: { article: Article }) {
         <label className="flex flex-col gap-1 text-xs text-ink-faint">
           Description
           <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className={CHAMP} />
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-ink-faint">
+          Nom (anglais, facultatif)
+          <input value={nomEn} onChange={(e) => setNomEn(e.target.value)} className={CHAMP} />
+        </label>
+        <label className="flex flex-col gap-1 text-xs text-ink-faint">
+          Description (anglais, facultatif)
+          <textarea value={descriptionEn} onChange={(e) => setDescriptionEn(e.target.value)} rows={4} className={CHAMP} />
         </label>
         <ChampsStock personnalisable={personnalisable} setPersonnalisable={setPersonnalisable} stock={stock} setStock={setStock} poids={poids} setPoids={setPoids} note={noteRupture} setNote={setNoteRupture} />
         <div className="flex flex-wrap items-center gap-3">

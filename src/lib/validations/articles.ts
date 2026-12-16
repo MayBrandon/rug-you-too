@@ -25,6 +25,8 @@ export const articleUpdateSchema = z.object({
   stock: z.number().int().min(0).nullable().optional(),
   poidsG: z.number().int().min(0).max(100000).optional(),
   noteRupture: z.string().trim().max(500).optional(),
+  nomEn: z.string().trim().max(120).optional(),
+  descriptionEn: z.string().trim().max(2000).optional(),
   prixBarre: z.coerce.number().nonnegative().nullable().optional(),
   vendu: z.boolean().optional(),
   actif: z.boolean().optional(),

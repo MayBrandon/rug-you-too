@@ -16,6 +16,10 @@ export function formatPrix(montantEur: number, locale: Locale): string {
   return `${Math.round(montantEur * 100) / 100} €`;
 }
 
+export function textePour(locale: Locale, fr: string, en: string | null | undefined): string {
+  return locale === "en" && en && en.trim() !== "" ? en : fr;
+}
+
 export function formatEuros(montantEur: number): string {
   return `${Math.round(montantEur * 100) / 100} €`;
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getI18n } from "@/lib/i18n/server";
+import { textePour } from "@/lib/i18n/config";
 import type { Cle } from "@/lib/i18n/messages";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,7 @@ const FILTRES: { slug: string; cle: Cle }[] = [
 ];
 
 export default async function BoutiquePage({ searchParams }: { searchParams: { categorie?: string } }) {
-  const { t, prix } = getI18n();
+  const { t, prix, locale } = getI18n();
   const filtre = FILTRES.some((f) => f.slug === searchParams.categorie) ? (searchParams.categorie ?? "") : "";
   const supabase = createClient();
   const { data: tous } = await supabase
@@ -55,7 +56,7 @@ export default async function BoutiquePage({ searchParams }: { searchParams: { c
           <Link key={a.id} href={`/boutique/${a.slug}`} className="group flex flex-col gap-3 border border-base-600 bg-base-800 p-4">
             {a.images[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={a.images[0]} alt={a.nom} className={`aspect-square w-full object-cover ${a.vendu ? "opacity-50" : ""}`} />
+              <img src={a.images[0]} alt={textePour(locale, a.nom, a.nom_en)} className={`aspect-square w-full object-cover ${a.vendu ? "opacity-50" : ""}`} />
             ) : (
               <div className="flex aspect-square w-full items-center justify-center bg-base-700 text-sm text-ink-faint">{t("boutique.photo")}</div>
             )}
@@ -78,7 +79,7 @@ export default async function BoutiquePage({ searchParams }: { searchParams: { c
               </div>
             )}
             <div className="flex items-baseline justify-between gap-3">
-              <span className="font-semibold group-hover:text-accent-pink">{a.nom}</span>
+              <span className="font-semibold group-hover:text-accent-pink">{textePour(locale, a.nom, a.nom_en)}</span>
               <span className="flex items-baseline gap-2">
                 {a.prix_barre != null && !a.vendu && <span className="text-sm text-ink-faint line-through">{prix(a.prix_barre)}</span>}
                 <span className="font-display text-xl text-accent-gold">{prix(a.prix)}</span>

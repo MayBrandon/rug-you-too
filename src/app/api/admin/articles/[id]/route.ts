@@ -12,7 +12,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { description, categories, noteRupture, poidsG, prixBarre, vendu, ...reste } = parsed.data;
+  const { description, categories, noteRupture, poidsG, prixBarre, vendu, nomEn, descriptionEn, ...reste } = parsed.data;
 
   const { data, error } = await check.supabase
     .from("articles")
@@ -22,6 +22,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
       ...(noteRupture !== undefined ? { note_rupture: noteRupture || null } : {}),
       ...(categories !== undefined ? { categories, categorie: categories[0] ?? null } : {}),
       ...(description !== undefined ? { description: description || null } : {}),
+      ...(nomEn !== undefined ? { nom_en: nomEn || null } : {}),
+      ...(descriptionEn !== undefined ? { description_en: descriptionEn || null } : {}),
       ...(prixBarre !== undefined ? { prix_barre: prixBarre } : {}),
       // « Vendu » met le stock à 0 : la commande est bloquée aussi côté base de données
       ...(vendu !== undefined ? { vendu, stock: vendu ? 0 : null } : {}),
